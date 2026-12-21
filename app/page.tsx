@@ -14,8 +14,6 @@ export default function Page() {
         <p>I build software for a living and read when I can.</p>
       </header>
 
-      <CozyRoom />
-
       <dl className="facts">
         <div className="fact">
           <dt>reading</dt>
@@ -26,7 +24,7 @@ export default function Page() {
                 <span className="book-author">{currentBook.author}</span>
               </>
             ) : (
-              <span className="book-author">between books</span>
+              <span className="book-title">between books</span>
             )}
           </dd>
         </div>
@@ -39,6 +37,8 @@ export default function Page() {
           </dd>
         </div>
       </dl>
+
+      <CozyRoom />
     </main>
   );
 }

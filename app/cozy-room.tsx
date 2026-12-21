@@ -34,6 +34,46 @@ const timing = (duration: number, offset: number): CSSProperties => ({
   animationDelay: `${(-offset * duration).toFixed(2)}s`,
 });
 
+// A curtain is a row of folds. Opening pulls the inner fold first and the rest
+// bunch up behind it toward the wall, the way fabric gathers on a rod.
+const FOLD_WIDTHS = [13.6, 11.4, 14.8, 12.1, 14.2, 11.9];
+const CURTAIN_EDGE = 124.6; // stops short of the middle so a sliver of sky shows
+const FOLDS = (() => {
+  const total = FOLD_WIDTHS.reduce((sum, w) => sum + w, 0);
+  const k = (CURTAIN_EDGE - 49) / total;
+  let x = 49;
+  return FOLD_WIDTHS.map((w, i) => {
+    const a = x;
+    const b = x + w * k + 1.4;
+    x += w * k;
+    const m = (a + b) / 2;
+    const hem = 140.5 + [1.2, 0, 2.1, 0.6, 1.6, 0.2][i];
+    const lag = [130, 115, 95, 70, 40, 0][i];
+    return {
+      d: `M${a.toFixed(1)} 21C${(a - 0.9).toFixed(1)} 58 ${(a + 1.6).toFixed(1)} 102 ${(a + 0.5).toFixed(1)} ${hem}Q${m.toFixed(1)} ${(hem + 4.5).toFixed(1)} ${b.toFixed(1)} ${(hem - 0.8).toFixed(1)}C${(b + 1).toFixed(1)} 100 ${(b - 1.2).toFixed(1)} 60 ${b.toFixed(1)} 21Q${m.toFixed(1)} 18.4 ${a.toFixed(1)} 21Z`,
+      valley: `M${(m + 1.4).toFixed(1)} 26C${(m - 0.8).toFixed(1)} 64 ${(m + 1.8).toFixed(1)} 104 ${(m + 0.3).toFixed(1)} ${(hem + 1.2).toFixed(1)}`,
+      ring: a + 2,
+      style: { "--gather": `${(49 + i * 2.7 - a).toFixed(1)}px`, "--lag": `${lag}ms` } as CSSProperties,
+    };
+  });
+})();
+
+function Curtain({ side, cloth }: { side: "left" | "right"; cloth: string }) {
+  return (
+    <g className={`room-curtain room-curtain-${side}`}>
+      <g className="room-curtain-fabric"><g className="room-curtain-sway">
+        {FOLDS.map((fold, i) => (
+          <g key={i} className="room-fold" style={fold.style}>
+            <path className="room-fold-cloth" d={fold.d} fill={`url(#${cloth})`} />
+            <path className="room-fold-valley" d={fold.valley} fill="none" />
+            <circle cx={fold.ring} cy="19.2" r="1.4" fill="none" strokeOpacity="0.7" />
+          </g>
+        ))}
+      </g></g>
+    </g>
+  );
+}
+
 export function CozyRoom() {
   const [open, setOpen] = useState(false);
   const [lit, setLit] = useState(false);
@@ -46,6 +86,8 @@ export function CozyRoom() {
   const sunId = `${id}-sun`;
   const inkId = `${id}-ink`;
   const deskInkId = `${id}-desk-ink`;
+  const glowId = `${id}-glow`;
+  const clothId = `${id}-cloth`;
   const washId = `${id}-wash`;
   const fogId = `${id}-fog`;
   const captionId = `${id}-weather`;
@@ -111,6 +153,12 @@ export function CozyRoom() {
                   <stop offset="0" className="room-sky-top" />
                   <stop offset="1" className="room-sky-bottom" />
                 </linearGradient>
+                {/* Each fold is lit like a soft cylinder: shadowed edge, light crown. */}
+                <linearGradient id={clothId} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" className="room-cloth-deep" />
+                  <stop offset="0.42" className="room-cloth-light" />
+                  <stop offset="1" className="room-cloth-mid" />
+                </linearGradient>
                 <radialGradient id={sunId}>
                   <stop offset="0" className="room-sun-glow-core" />
                   <stop offset="1" className="room-sun-glow-edge" />
@@ -134,7 +182,6 @@ export function CozyRoom() {
                 </filter>
               </defs>
               <g stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${inkId})`}>
-                <path className="room-window-reveal" d="M51 20h153v129H51Z" />
                 <g>
                   <path d="M51 20h153v129H51Zm0 0 6 6m147-6-6 6M51 149l6-6m147 6-6-6" strokeOpacity="0.4" />
                   <path className="room-window-surround" d="M57 26q70-1 141 0v117q-70 1-141 0Z" />
@@ -234,24 +281,8 @@ export function CozyRoom() {
                 </g>
                 <circle cx="41" cy="18" r="2" fill="currentColor" stroke="none" />
                 <circle cx="214" cy="18" r="2" fill="currentColor" stroke="none" />
-                <g className="room-curtain room-curtain-left"><g className="room-curtain-fabric"><g className="room-curtain-sway">
-                  <path d="M49 22q9-4 18 0 10-4 19 0 10-4 19 0 11-4 19 0-4 30-3 62 0 29 2 55-6 8-13 2-7-5-14 0-6 6-13 0-7-5-14 0-10 5-20-1 5-31 4-59 0-31-4-59Z" />
-                  <path className="room-curtain-pleats" d="M62 28q5 47 0 90l-1 15m20-104q3 28 1 54m-1 11-1 39m20-105q-3 47 0 105m13-103q-4 36-2 71" fill="none" />
-                  <g className="room-curtain-gathered" stroke="none">
-                    <path d="M57 24q9 46 1 112l10 3q6-60-2-114Zm28 0q7 53 1 113l9 2q3-65-4-115Zm22 1q5 42 0 110l7 2q4-55-2-112Z" fill="currentColor" fillOpacity="0.12" />
-                    <path d="M64 27q9 54 1 108m26-108q6 52 1 109m19-108q4 47 0 105" fill="none" stroke="currentColor" strokeOpacity="0.5" />
-                  </g>
-                  <path d="M56 23v-7m21 6v-6m21 6v-6m18 6v-6" fill="none" />
-                </g></g></g>
-                <g className="room-curtain room-curtain-right"><g className="room-curtain-fabric"><g className="room-curtain-sway">
-                  <path d="M130 22q10-4 19 0 9-4 19 0 9-4 19 0 10-4 19 0-5 31-4 61 0 30 4 57-10 6-19 1-7-5-14 0-7 6-14 0-7-5-13 0-8 6-14-2 3-30 2-59 0-30-4-58Z" />
-                  <path className="room-curtain-pleats" d="M143 29q4 36 2 73m0 11-1 20m18-104q-2 49 0 105m19-105q-5 39-1 80l1 24m13-104q-3 19-2 38" fill="none" />
-                  <g className="room-curtain-gathered" stroke="none">
-                    <path d="M138 25q6 49 2 111l8 3q5-61-3-115Zm24-1q-5 56 0 113l10 2q-6-64-3-114Zm25 1q-6 43-1 110l9 3q-5-57 0-113Z" fill="currentColor" fillOpacity="0.12" />
-                    <path d="M143 28q6 49 1 106m23-107q-4 56 1 109m24-107q-5 42 0 105" fill="none" stroke="currentColor" strokeOpacity="0.5" />
-                  </g>
-                  <path d="M138 22v-6m20 6v-6m20 6v-6m20 7v-7" fill="none" />
-                </g></g></g>
+                <Curtain side="left" cloth={clothId} />
+                <g transform="matrix(-1 0 0 1 255 0)"><Curtain side="right" cloth={clothId} /></g>
               </g>
             </svg>
             <button type="button" className="room-window-button" aria-label={open ? "Close the window" : "Open the window to see the weather in Amsterdam"} aria-expanded={open} aria-controls={captionId} onClick={() => setOpen(!open)} />
@@ -267,9 +298,12 @@ export function CozyRoom() {
                 <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.35" result="tooth" />
                 <feComposite in="wobble" in2="tooth" operator="in" />
               </filter>
+              <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3.5" />
+              </filter>
             </defs>
             <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${deskInkId})`}>
-              <g className="room-daylight" stroke="none">
+              <g className="room-daylight" stroke="none" filter={`url(#${glowId})`}>
                 <path d="M153 89h43l37 108H96Z" />
                 <path d="m153 89 17 108m8-108 29 108M130 144h84" fill="none" stroke="var(--background)" strokeWidth="2" />
               </g>
@@ -304,7 +338,7 @@ export function CozyRoom() {
                 <path className="room-steam-wisp" d="M146 147q-3-3 0-6t0-6" />
                 <path className="room-steam-wisp" d="M152 147q3-3 0-6t0-6" />
               </g>
-              <g className="room-lamplight" stroke="none"><path d="m175 119 21-7 22 51q-32 7-67 2Z" /><ellipse cx="183" cy="164" rx="34" ry="3" /></g>
+              <g className="room-lamplight" stroke="none" filter={`url(#${glowId})`}><path d="m175 119 21-7 22 51q-32 7-67 2Z" /><ellipse cx="183" cy="164" rx="34" ry="3" /></g>
               <path d="M210 165q9 2 9 7 0 7 10 6" opacity="0.65" />
               <path className="room-lamp-base" d="M185 166q1-5 8-6h13q8 0 9 5-14 4-30 1Z" />
               <path d="m199 160 1-22 18-22-25-20m9 64 1-21 18-23-26-22" />

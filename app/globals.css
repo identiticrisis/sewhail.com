@@ -23,7 +23,7 @@
   /* Ambient loops use sine easing: it reads as breathing, not as a UI snap. */
   --ease-sine: cubic-bezier(0.37, 0, 0.63, 1);
   --background: #1a1a18;
-  --room-ink: #f5ecd9;
+  --room-ink: #e6dcc6;
   --room-daylight-opacity: 0.05;
   --sky-alpha: 0.62;
   --foreground: #a8a8a2;
@@ -32,6 +32,7 @@
   --link-line: rgba(255, 255, 255, 0.18);
   --link-line-hover: rgba(255, 255, 255, 0.5);
   --selection-background: rgba(255, 255, 255, 0.15);
+  --rule: rgba(255, 255, 255, 0.08);
   --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
 }
@@ -39,7 +40,7 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --background: #f5ecd9;
-  --room-ink: #1a1a18;
+  --room-ink: #4a3d30;
   --room-daylight-opacity: 0.14;
   --sky-alpha: 0.78;
   --foreground: #5e574b;
@@ -48,6 +49,7 @@
   --link-line: rgba(36, 32, 25, 0.2);
   --link-line-hover: rgba(36, 32, 25, 0.5);
   --selection-background: #dfcfb3;
+  --rule: rgba(74, 61, 48, 0.12);
 }
 
 * {
@@ -204,32 +206,35 @@ main:focus {
   padding-block: 4.5rem 6rem;
 }
 
+/* One lead: the greeting in the serif. Everything after it is small, quiet sans. */
 .intro h1 {
   color: var(--strong);
-  font-size: 1.0625rem;
-  font-weight: 450;
-  line-height: 1.55;
-  letter-spacing: -0.011em;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
   text-wrap: pretty;
 }
 
 .intro p {
-  margin-top: 0.875rem;
-  font-size: 1.0625rem;
-  line-height: 1.55;
-  letter-spacing: -0.011em;
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
 .facts {
   display: grid;
-  gap: 1.25rem;
-  margin-top: 0.5rem;
+  gap: 0.875rem;
+  margin-top: 2.25rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .fact {
   display: grid;
-  grid-template-columns: 6.5rem 1fr;
+  grid-template-columns: 5.5rem 1fr;
   align-items: baseline;
   gap: 1rem;
 }
@@ -243,31 +248,26 @@ main:focus {
   min-width: 0;
 }
 
-/* The book is the one piece of set type on the page. */
 .book-title {
-  display: block;
   color: var(--strong);
-  font-family: var(--font-serif);
-  font-size: 1.375rem;
   font-style: normal;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 
 .book-author {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.book-author::before {
+  content: " · ";
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.125rem;
+  gap: 0 1rem;
   margin-block: -0.75rem;
-  font-size: 0.9375rem;
 }
 
 .links a {
@@ -278,10 +278,10 @@ main:focus {
 
 /* Entrance, once per visit: text leads, the drawing fades in under it, facts follow. */
 @media (prefers-reduced-motion: no-preference) {
-  .intro h1 { animation: rise 600ms var(--ease-out) both; }
-  .intro p { animation: rise 560ms var(--ease-out) 90ms both; }
-  .cozy-room { animation: settle 900ms var(--ease-out) 180ms both; }
-  .facts { animation: rise 520ms var(--ease-out) 300ms both; }
+  .intro h1 { animation: rise 640ms var(--ease-out) both; }
+  .intro p { animation: rise 560ms var(--ease-out) 100ms both; }
+  .facts { animation: rise 520ms var(--ease-out) 170ms both; }
+  .cozy-room { animation: settle 1000ms var(--ease-out) 260ms both; }
 }
 
 @keyframes rise {
@@ -312,7 +312,7 @@ main:focus {
 .cozy-room {
   position: relative;
   width: min(100%, 21rem);
-  margin: 3.25rem auto 2.75rem;
+  margin: 4rem auto 0;
   color: var(--room-ink);
   pointer-events: none;
 }
@@ -372,7 +372,9 @@ main:focus {
 
 /* Watercolour washes, mixed from the paper so they sit right in both themes. */
 .cozy-room {
-  --wash-curtain: color-mix(in oklab, var(--background) 70%, #b9694a);
+  --wash-curtain: color-mix(in oklab, var(--background) 72%, #c0714f);
+  --wash-curtain-deep: color-mix(in oklab, var(--background) 58%, #a85c3e);
+  --wash-curtain-light: color-mix(in oklab, var(--background) 86%, #d08a68);
   --wash-wood: color-mix(in oklab, var(--background) 78%, #9b6d43);
   --wash-leaf: color-mix(in oklab, var(--background) 55%, #6d8c55);
   --wash-pot: color-mix(in oklab, var(--background) 62%, #b5643f);
@@ -380,7 +382,6 @@ main:focus {
   --wash-book: color-mix(in oklab, var(--background) 66%, #5b7894);
   --wash-shade: color-mix(in oklab, var(--background) 58%, #d7a548);
 }
-.room-curtain { fill: var(--wash-curtain); }
 .room-table, .room-chair-wood { fill: var(--wash-wood); }
 .room-leaf { fill: var(--wash-leaf); }
 .room-pot { fill: var(--wash-pot); }
@@ -389,7 +390,6 @@ main:focus {
 .room-lamp-shade { fill: var(--wash-shade); }
 .room-tree-crown { fill: var(--wash-leaf); fill-opacity: 0.8; }
 
-.room-window-reveal { fill: currentColor; fill-opacity: 0.035; }
 
 /* Sky palette per condition. Washes are muted so they sit inside an ink drawing. */
 .cozy-room {
@@ -483,15 +483,23 @@ main:focus {
 .cozy-room[data-open="true"][data-night="true"] .room-daylight { opacity: calc(var(--room-daylight-opacity) * 0.5); }
 
 /* Curtains draw back like fabric: a soft slide, then a small swing that settles. */
-.room-curtain { transition: transform 360ms var(--ease-out); }
-.cozy-room[data-open="true"] .room-curtain { transition-duration: 640ms; transition-timing-function: var(--ease-drawer); }
-.room-curtain-left { transform-origin: 49px 21px; }
-.room-curtain-right { transform-origin: 206px 21px; }
-.cozy-room[data-open="true"] .room-curtain { transform: scaleX(0.32); }
-.room-curtain-pleats { opacity: 0.35; transition: opacity 300ms ease; }
-.room-curtain-gathered { opacity: 0; transition: opacity 300ms ease; }
-.cozy-room[data-open="true"] .room-curtain-pleats { opacity: 0.1; }
-.cozy-room[data-open="true"] .room-curtain-gathered { opacity: 1; }
+/* Folds gather toward the wall: the inner fold leads, the rest bunch up behind it.
+   Closing is one quick motion with no stagger. */
+.room-fold {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 420ms var(--ease-out);
+}
+.cozy-room[data-open="true"] .room-fold {
+  transform: translateX(var(--gather)) scaleX(0.3);
+  transition: transform 780ms var(--ease-drawer) var(--lag);
+}
+.room-fold-cloth { stroke-opacity: 0.5; }
+.room-cloth-deep { stop-color: var(--wash-curtain-deep); }
+.room-cloth-light { stop-color: var(--wash-curtain-light); }
+.room-cloth-mid { stop-color: var(--wash-curtain); }
+.room-fold-valley { stroke-opacity: 0.28; stroke-width: 0.9; }
+.cozy-room[data-open="true"] .room-fold-valley { stroke-opacity: 0.4; }
 .room-curtain-fabric, .room-curtain-sway { transform-box: fill-box; transform-origin: center top; }
 .cozy-room[data-open="true"] .room-curtain-fabric { animation: curtain-settle 1.6s var(--ease-out) 300ms both; }
 .cozy-room[data-open="true"] .room-curtain-right .room-curtain-fabric { animation-delay: 360ms; }
@@ -506,7 +514,7 @@ main:focus {
 .room-casement-right { transform-origin: right center; }
 .cozy-room[data-open="true"] .room-casement-left { transform: skewY(5deg) scaleX(0.28); }
 .cozy-room[data-open="true"] .room-casement-right { transform: skewY(-5deg) scaleX(0.28); }
-.cozy-room:has(.room-window-button:focus-visible) :is(.room-curtain, .room-casement) { transition: none; }
+.cozy-room:has(.room-window-button:focus-visible) :is(.room-fold, .room-casement) { transition: none; }
 
 .room-lamplight { fill: #dcb36c; opacity: 0; transition: opacity 240ms var(--ease-out); }
 .cozy-room[data-lit="true"] .room-lamplight { opacity: 0.24; }
@@ -680,8 +688,9 @@ main:focus {
 @media (max-width: 600px) {
   .site-nav-shell { padding-top: 0.75rem; }
   .home-page { padding-block: 2.5rem 4rem; }
-  .cozy-room { width: min(100%, 19rem); margin-block: 2.75rem 2.25rem; }
-  .fact { grid-template-columns: 5.5rem 1fr; gap: 0.75rem; }
+  .cozy-room { width: min(100%, 19rem); margin-top: 3.25rem; }
+  .intro h1 { font-size: 1.75rem; }
+  .fact { grid-template-columns: 4.75rem 1fr; gap: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
