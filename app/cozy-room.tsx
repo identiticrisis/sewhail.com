@@ -45,6 +45,7 @@ export function CozyRoom() {
   const skyId = `${id}-sky`;
   const sunId = `${id}-sun`;
   const inkId = `${id}-ink`;
+  const deskInkId = `${id}-desk-ink`;
   const washId = `${id}-wash`;
   const fogId = `${id}-fog`;
   const captionId = `${id}-weather`;
@@ -101,19 +102,6 @@ export function CozyRoom() {
       data-night={weather ? !weather.isDay : undefined}
     >
       <div className="room-stage">
-        <svg className="room-architecture room-architecture-wide" viewBox="0 0 1024 680" preserveAspectRatio="none" fill="none" aria-hidden="true">
-          <g stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M0 574H944l80 44M0 584H941l83 46" />
-            <path d="M944 0v574" opacity="0.6" />
-            <path d="m262 584-196 96m409-96-118 96m334-96-40 96m212-96 23 96M0 620h1024M0 666h1024" opacity="0.55" />
-          </g>
-        </svg>
-        <svg className="room-architecture room-architecture-narrow" viewBox="0 0 400 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
-          <g stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M0 35h400M0 40h400" />
-            <path d="m89 40-8 8m155-8 1 8m105-8 6 8" opacity="0.55" />
-          </g>
-        </svg>
         <div className="room-window">
           <div className="room-drawing">
             <svg viewBox="35 7 185 160" fill="none" aria-hidden="true">
@@ -127,10 +115,13 @@ export function CozyRoom() {
                   <stop offset="0" className="room-sun-glow-core" />
                   <stop offset="1" className="room-sun-glow-edge" />
                 </radialGradient>
-                {/* A slight wobble so the linework reads as drawn by hand. */}
-                <filter id={inkId} x="-5%" y="-5%" width="110%" height="110%">
-                  <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" />
-                  <feDisplacementMap in="SourceGraphic" scale="0.9" />
+                {/* Pencil on paper: a hand's wobble, then grain that breaks the line up. */}
+                <filter id={inkId} x="-3%" y="-3%" width="106%" height="106%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="warp" />
+                  <feDisplacementMap in="SourceGraphic" in2="warp" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="wobble" />
+                  <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="5" result="grain" />
+                  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.35" result="tooth" />
+                  <feComposite in="wobble" in2="tooth" operator="in" />
                 </filter>
                 {/* Mottles the sky like a watercolour wash on paper. */}
                 <filter id={washId} x="0" y="0" width="100%" height="100%">
@@ -142,9 +133,9 @@ export function CozyRoom() {
                   <feGaussianBlur stdDeviation="2.2" />
                 </filter>
               </defs>
-              <g stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+              <g stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${inkId})`}>
                 <path className="room-window-reveal" d="M51 20h153v129H51Z" />
-                <g filter={`url(#${inkId})`}>
+                <g>
                   <path d="M51 20h153v129H51Zm0 0 6 6m147-6-6 6M51 149l6-6m147 6-6-6" strokeOpacity="0.4" />
                   <path className="room-window-surround" d="M57 26q70-1 141 0v117q-70 1-141 0Z" />
                   <path d="M60 29h135v112H60Z" strokeOpacity="0.45" />
@@ -183,7 +174,7 @@ export function CozyRoom() {
                     <g className="room-distant-houses" strokeOpacity="0.3">
                       <path d="M59 121V98l10-7 10 7v23m0 0V91l12-10 12 10v30m0 0V99h19v22m0 0V94l12-8 11 8v27m0 0V88h15v33m0 0V97l12-9 12 9v24m0 0v-19h17v19" />
                     </g>
-                    <g className="room-houses" filter={`url(#${inkId})`}>
+                    <g className="room-houses">
                       <path d="M57 134v-23h7v-11l10-11 10 11v11h7v23Zm39 0v-23l14-10 14 10v23Zm32 0v-28h7v-7h6v-7h8v7h6v7h7v28Zm39 0v-24h5V99h17v11h9v24Z" />
                       <path className="room-house-windows" d="M68 114h5v6h-5Zm10 0h5v6h-5Zm-10 12h5v7h-5Zm10 0h5v7h-5Zm24-10h5v6h-5Zm10 0h5v6h-5Zm-10 12h5v6h-5Zm10 0h5v6h-5Zm24-18h5v6h-5Zm11 0h5v6h-5Zm-11 12h5v6h-5Zm11 0h5v6h-5Zm28-8h5v6h-5Zm10 0h5v6h-5Z" strokeOpacity="0.6" />
                       <path d="M69 103h10m23 8h16m17-5h20m18-6h17M58 134h140" strokeOpacity="0.65" />
@@ -234,7 +225,7 @@ export function CozyRoom() {
                 <g className="room-glass-reflection" stroke="none" fill="currentColor">
                   <path d="m68 35 18 1-18 38Zm15 0h7l-22 49v-8Zm51 1h17l-17 37Z" />
                 </g>
-                <g filter={`url(#${inkId})`}>
+                <g>
                   <g className="room-casement room-casement-left"><path d="m63 30 63 1 1 110-65-1Z" /><path d="m64 83 61 1m-7 7v10m-3-9h3" /></g>
                   <g className="room-casement room-casement-right"><path d="m129 31 63-1 1 110-65 1Z" /><path d="m130 84 61-1m-54 8v10m0-9h3" /></g>
                   <path className="room-sill" d="m51 147 153 1 6 5q-81 2-164 0Z" />
@@ -268,7 +259,16 @@ export function CozyRoom() {
         </div>
         <div className="room-desk">
           <svg viewBox="75 87 175 115" fill="none" aria-hidden="true">
-            <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+            <defs>
+              <filter id={deskInkId} x="-3%" y="-3%" width="106%" height="106%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="warp" />
+                <feDisplacementMap in="SourceGraphic" in2="warp" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="wobble" />
+                <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="2" result="grain" />
+                <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.35" result="tooth" />
+                <feComposite in="wobble" in2="tooth" operator="in" />
+              </filter>
+            </defs>
+            <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${deskInkId})`}>
               <g className="room-daylight" stroke="none">
                 <path d="M153 89h43l37 108H96Z" />
                 <path d="m153 89 17 108m8-108 29 108M130 144h84" fill="none" stroke="var(--background)" strokeWidth="2" />
@@ -314,25 +314,25 @@ export function CozyRoom() {
               <path d="M173 121q14-2 27-8m-14-13-5 13" opacity="0.65" />
               <g className="room-lamp-cord"><g className="room-cord-swing"><path d="M197 120q-1 7 0 12" /><path d="M197 132q3 2 0 5-3-2 0-5Z" /></g></g>
               <ellipse cx="153" cy="195" rx="31" ry="3.2" fill="currentColor" fillOpacity="0.04" strokeOpacity="0.2" />
-              <g className="room-cat-body"><path className="room-cup" d="M133 193c-2-8 8-13 19-10 9 1 17 6 14 11-9 4-26 4-33-1Z" /><path d="M136 187c-8 5-4 10 5 9 7 0 9-5 4-6-4-2-6 1-4 3m9-8 2 2m-7-3 2 2" /></g>
+              <g className="room-cat-body"><path className="room-cat" d="M133 193c-2-8 8-13 19-10 9 1 17 6 14 11-9 4-26 4-33-1Z" /><path d="M136 187c-8 5-4 10 5 9 7 0 9-5 4-6-4-2-6 1-4 3m9-8 2 2m-7-3 2 2" /></g>
               <g className="room-cat-head">
-                <path className="room-cup" d="m159 187 1-6 5 4 6-3 1 6q5 7-3 8-11 1-10-9Z" />
+                <path className="room-cat" d="m159 187 1-6 5 4 6-3 1 6q5 7-3 8-11 1-10-9Z" />
                 <path d="m162 189 3 1m3-1 3-1m-6 5h3" />
               </g>
             </g>
           </svg>
           <div className="room-plant" aria-hidden="true">
             <svg viewBox="10 106 45 62" fill="none">
-              <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+              <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${deskInkId})`}>
                 <g className="room-leaves"><g className="room-leaves-flutter">
                   <path d="M33 147q2-17-2-25m3 18-9-10m9 2 8-10" />
-                  <path className="room-leaf room-leaf-a" d="M31 127c-10-1-11-10-7-15 7 2 11 7 7 15Z" fill="currentColor" fillOpacity="0.1" />
-                  <path className="room-leaf room-leaf-b" d="M35 134c0-9 6-15 14-14 0 8-5 15-14 14Z" fill="currentColor" fillOpacity="0.1" />
-                  <path className="room-leaf room-leaf-c" d="M30 140c-10 1-16-5-15-12 8-2 15 3 15 12Z" fill="currentColor" fillOpacity="0.1" />
+                  <path className="room-leaf room-leaf-a" d="M31 127c-10-1-11-10-7-15 7 2 11 7 7 15Z" />
+                  <path className="room-leaf room-leaf-b" d="M35 134c0-9 6-15 14-14 0 8-5 15-14 14Z" />
+                  <path className="room-leaf room-leaf-c" d="M30 140c-10 1-16-5-15-12 8-2 15 3 15 12Z" />
                   <path d="m25 116 6 9m14-1-8 8m-18 0 9 6" opacity="0.45" />
                 </g></g>
-                <path className="room-cup" d="m23 147 22-1-4 17q-8 3-14 0Z" />
-                <path className="room-book" d="m22 145 24-1v5l-24 1Z" />
+                <path className="room-pot" d="m23 147 22-1-4 17q-8 3-14 0Z" />
+                <path className="room-pot" d="m22 145 24-1v5l-24 1Z" />
                 <path d="m29 154 1 6m8-7-1 6" opacity="0.35" />
               </g>
             </svg>

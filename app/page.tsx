@@ -6,34 +6,39 @@ export default function Page() {
 
   return (
     <main id="main-content" tabIndex={-1} className="page home-page">
-      <div className="home-content">
-        <h1 className="intro">
+      <header className="intro">
+        <h1>
           hey, I&apos;m suhail, from amsterdam, the netherlands. welcome to my
           little space on the internet.
         </h1>
-        <p className="intro-follow">
-          I build software for a living and read when I can.
-        </p>
+        <p>I build software for a living and read when I can.</p>
+      </header>
 
-        <p className="reading">
-          <span className="reading-label">currently reading</span>
-          {currentBook ? (
-            <>
-              <span className="reading-title">{currentBook.title}</span>
-              <span className="reading-author">{currentBook.author}</span>
-            </>
-          ) : (
-            <span className="reading-title">between books</span>
-          )}
-        </p>
-
-        <nav className="links" aria-label="Contact links">
-          <a href="https://github.com/sewhail" target="_blank" rel="noreferrer">github</a>
-          <a href="https://linkedin.com/in/sewhail" target="_blank" rel="noreferrer">linkedin</a>
-          <a href="mailto:hello@sewhail.com">email</a>
-        </nav>
-      </div>
       <CozyRoom />
+
+      <dl className="facts">
+        <div className="fact">
+          <dt>reading</dt>
+          <dd>
+            {currentBook ? (
+              <>
+                <cite className="book-title">{currentBook.title}</cite>
+                <span className="book-author">{currentBook.author}</span>
+              </>
+            ) : (
+              <span className="book-author">between books</span>
+            )}
+          </dd>
+        </div>
+        <div className="fact">
+          <dt>elsewhere</dt>
+          <dd className="links">
+            <a href="https://github.com/sewhail" target="_blank" rel="noreferrer">github</a>
+            <a href="https://linkedin.com/in/sewhail" target="_blank" rel="noreferrer">linkedin</a>
+            <a href="mailto:hello@sewhail.com">email</a>
+          </dd>
+        </div>
+      </dl>
     </main>
   );
 }

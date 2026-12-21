@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 @font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Geist";
   src: url("/fonts/geist-latin.woff2") format("woff2");
   font-style: normal;
@@ -24,6 +32,7 @@
   --link-line: rgba(255, 255, 255, 0.18);
   --link-line-hover: rgba(255, 255, 255, 0.5);
   --selection-background: rgba(255, 255, 255, 0.15);
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
 }
 
@@ -118,7 +127,7 @@ main:focus {
 
 .site-nav-shell, .page {
   width: calc(100% - 3rem);
-  max-width: 60rem;
+  max-width: 34rem;
   margin-inline: auto;
 }
 
@@ -189,63 +198,75 @@ main:focus {
   transform: rotate(20deg);
 }
 
-/* Home: a short column of text on the left, the room drawn on the wall behind. */
+/* Home: one narrow reading column. Text, the drawing, then a short list of facts. */
 .home-page {
-  position: relative;
-  isolation: isolate;
-  min-height: 36rem;
-  margin-bottom: 3.5rem;
-  padding-block: 5rem 7rem;
+  max-width: 34rem;
+  padding-block: 4.5rem 6rem;
 }
 
-.home-content {
-  position: relative;
-  z-index: 1;
-  width: 44%;
+.intro h1 {
+  color: var(--strong);
+  font-size: 1.0625rem;
+  font-weight: 450;
+  line-height: 1.55;
+  letter-spacing: -0.011em;
+  text-wrap: pretty;
+}
+
+.intro p {
+  margin-top: 0.875rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  letter-spacing: -0.011em;
+  text-wrap: pretty;
+}
+
+.facts {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.fact dt, .not-found-code {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.fact dd {
   min-width: 0;
 }
 
-.intro {
+/* The book is the one piece of set type on the page. */
+.book-title {
+  display: block;
   color: var(--strong);
-  font-size: 1.0625rem;
-  font-weight: 400;
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-
-.intro-follow {
-  margin-top: 1rem;
-  font-size: 1.0625rem;
-  text-wrap: pretty;
-}
-
-.reading {
-  display: grid;
-  margin-top: 2.5rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-.reading-label, .not-found-code {
-  margin-bottom: 0.375rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.reading-title {
-  color: var(--strong);
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-style: normal;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.reading-author {
-  overflow-wrap: anywhere;
+.book-author {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
-  margin-top: 2rem;
+  gap: 0 1.125rem;
+  margin-block: -0.75rem;
   font-size: 0.9375rem;
 }
 
@@ -255,25 +276,20 @@ main:focus {
   min-height: 2.75rem;
 }
 
-/* Entrance: one soft rise for the text, the room settles in just after. */
+/* Entrance, once per visit: text leads, the drawing fades in under it, facts follow. */
 @media (prefers-reduced-motion: no-preference) {
-  .home-content > * {
-    animation: rise 520ms var(--ease-out) both;
-  }
-  .home-content > :nth-child(2) { animation-delay: 60ms; }
-  .home-content > :nth-child(3) { animation-delay: 110ms; }
-  .home-content > :nth-child(4) { animation-delay: 150ms; }
-  .cozy-room {
-    animation: settle 900ms var(--ease-out) 120ms both;
-  }
+  .intro h1 { animation: rise 600ms var(--ease-out) both; }
+  .intro p { animation: rise 560ms var(--ease-out) 90ms both; }
+  .cozy-room { animation: settle 900ms var(--ease-out) 180ms both; }
+  .facts { animation: rise 520ms var(--ease-out) 300ms both; }
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
 }
 
 @keyframes settle {
-  from { opacity: 0; }
+  from { opacity: 0; transform: translateY(4px); }
 }
 
 .not-found-page {
@@ -294,17 +310,15 @@ main:focus {
 /* ---------- the room ---------- */
 
 .cozy-room {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  width: 100%;
+  position: relative;
+  width: min(100%, 21rem);
+  margin: 3.25rem auto 2.75rem;
   color: var(--room-ink);
   pointer-events: none;
 }
 
 .room-stage {
-  position: absolute;
-  inset: 0;
+  display: grid;
 }
 
 .cozy-room svg {
@@ -320,27 +334,13 @@ main:focus {
 }
 
 .room-desk > svg, .room-plant > svg {
-  stroke-opacity: 0.85;
-}
-
-.cozy-room .room-architecture {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  opacity: 0.16;
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 96%, transparent);
-}
-
-.cozy-room .room-architecture-narrow { display: none; }
-
-.room-window, .room-desk, .room-plant {
-  position: absolute;
+  stroke-opacity: 0.8;
 }
 
 .room-window {
-  top: 6%;
-  right: 5%;
-  width: 34%;
+  position: relative;
+  width: 88%;
+  margin-inline: auto;
 }
 
 .room-drawing {
@@ -348,32 +348,46 @@ main:focus {
 }
 
 .room-drawing > svg {
-  stroke-opacity: 0.75;
+  stroke-opacity: 0.72;
 }
 
 .room-desk {
+  position: relative;
   z-index: 1;
-  right: 6%;
-  bottom: 14%;
-  width: 37%;
+  width: 100%;
+  margin-top: -2.5rem;
 }
 
 .room-plant {
+  position: absolute;
   left: 5%;
   /* The pot base meets the tabletop in the desk's own SVG coordinates. */
   top: 42%;
   width: 14%;
 }
 
-.room-window-surround, .room-sill, .room-lamp-base, .room-houses,
-.room-cup, .room-lamp-shade, .room-curtain, .room-table, .room-chair-wood {
+.room-window-surround, .room-sill, .room-lamp-base, .room-houses, .room-cup {
   fill: var(--background);
 }
 
-.room-book, .room-tree-crown {
-  fill: currentColor;
-  fill-opacity: 0.07;
+/* Watercolour washes, mixed from the paper so they sit right in both themes. */
+.cozy-room {
+  --wash-curtain: color-mix(in oklab, var(--background) 70%, #b9694a);
+  --wash-wood: color-mix(in oklab, var(--background) 78%, #9b6d43);
+  --wash-leaf: color-mix(in oklab, var(--background) 55%, #6d8c55);
+  --wash-pot: color-mix(in oklab, var(--background) 62%, #b5643f);
+  --wash-cat: color-mix(in oklab, var(--background) 62%, #d08a45);
+  --wash-book: color-mix(in oklab, var(--background) 66%, #5b7894);
+  --wash-shade: color-mix(in oklab, var(--background) 58%, #d7a548);
 }
+.room-curtain { fill: var(--wash-curtain); }
+.room-table, .room-chair-wood { fill: var(--wash-wood); }
+.room-leaf { fill: var(--wash-leaf); }
+.room-pot { fill: var(--wash-pot); }
+.room-cat { fill: var(--wash-cat); }
+.room-book { fill: var(--wash-book); }
+.room-lamp-shade { fill: var(--wash-shade); }
+.room-tree-crown { fill: var(--wash-leaf); fill-opacity: 0.8; }
 
 .room-window-reveal { fill: currentColor; fill-opacity: 0.035; }
 
@@ -496,7 +510,7 @@ main:focus {
 
 .room-lamplight { fill: #dcb36c; opacity: 0; transition: opacity 240ms var(--ease-out); }
 .cozy-room[data-lit="true"] .room-lamplight { opacity: 0.24; }
-.cozy-room[data-lit="true"] .room-lamp-shade { fill: #c39b58; fill-opacity: 0.3; }
+.cozy-room[data-lit="true"] .room-lamp-shade { fill: color-mix(in oklab, var(--background) 25%, #f0c15e); }
 .room-lamp-cord { transition: transform 160ms var(--ease-out); }
 .room-desk:has(.room-lamp-button:active:not(:focus-visible)) .room-lamp-cord { transform: translateY(2px); }
 
@@ -525,13 +539,10 @@ main:focus {
 }
 
 .room-caption {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  right: 6%;
-  bottom: -3.5rem;
-  width: 37%;
-  min-height: 3.5rem;
-  padding-top: 0.5rem;
+  min-height: 3rem;
+  padding-top: 0.875rem;
   text-align: center;
 }
 .room-hint { color: var(--muted); font-size: 0.75rem; }
@@ -666,63 +677,11 @@ main:focus {
   to { transform: translateX(22px); opacity: 0; }
 }
 
-@media (max-width: 900px) {
-  .site-nav-shell, .home-page {
-    max-width: 38rem;
-  }
-  .home-page {
-    min-height: 0;
-    margin-bottom: 0;
-    padding-block: 3rem 3.5rem;
-  }
-  .home-content {
-    width: 100%;
-  }
-  .cozy-room {
-    position: relative;
-    width: min(100%, 19rem);
-    margin: 3.5rem auto 0;
-  }
-  .room-stage {
-    position: relative;
-    display: grid;
-    grid-template-rows: auto auto minmax(4rem, auto);
-  }
-  .cozy-room .room-architecture-wide { display: none; }
-  .cozy-room .room-architecture-narrow {
-    display: block;
-    top: auto;
-    bottom: 4rem;
-    height: 3rem;
-  }
-  .room-window {
-    position: relative;
-    top: auto;
-    right: auto;
-    grid-row: 1;
-    width: 90%;
-    margin-inline: auto;
-  }
-  .room-caption {
-    position: static;
-    grid-row: 3;
-    width: 100%;
-    padding-top: 0.75rem;
-  }
-  .room-desk {
-    position: relative;
-    grid-row: 2;
-    bottom: auto;
-    right: auto;
-    width: 100%;
-    margin-top: -2.5rem;
-  }
-}
-
 @media (max-width: 600px) {
-  .site-nav-shell { padding-top: 1rem; }
-  .home-page { padding-block: 2rem 3rem; }
-  .cozy-room { max-width: 18rem; margin-top: 3rem; }
+  .site-nav-shell { padding-top: 0.75rem; }
+  .home-page { padding-block: 2.5rem 4rem; }
+  .cozy-room { width: min(100%, 19rem); margin-block: 2.75rem 2.25rem; }
+  .fact { grid-template-columns: 5.5rem 1fr; gap: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
