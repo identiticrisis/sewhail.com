@@ -39,39 +39,9 @@ const themeScript = `
   })();
 `;
 
-const siteDescription = "Suhail. Software and books.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sewhail.com"),
-  title: "suhail.",
-  description: siteDescription,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "suhail.",
-    description: siteDescription,
-    url: "/",
-    siteName: "suhail.",
-    type: "website",
-    locale: "en_US",
-    images: [
-      {
-        url: "/social-card-art.jpg",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "suhail.",
-    description: siteDescription,
-    images: ["/social-card-art.jpg"],
-  },
-  icons: {
-    icon: '/icon.svg?v=5',
-  },
+  title: "suhail",
+  icons: { icon: "/icon.svg?v=6" },
 };
 
 export default function RootLayout({
@@ -82,6 +52,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="darkreader-lock" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
