@@ -1,14 +1,6 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("/fonts/instrument-serif-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Geist";
   src: url("/fonts/geist-latin.woff2") format("woff2");
   font-style: normal;
@@ -33,7 +25,6 @@
   --link-line-hover: rgba(255, 255, 255, 0.5);
   --selection-background: rgba(255, 255, 255, 0.15);
   --rule: rgba(255, 255, 255, 0.08);
-  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
 }
 
@@ -200,74 +191,38 @@ main:focus {
   transform: rotate(20deg);
 }
 
-/* Home: one narrow reading column. Text, the drawing, then a short list of facts. */
+/* Home: one narrow column. A few lines of text, links, then the drawing. */
 .home-page {
   max-width: 34rem;
   padding-block: 4.5rem 6rem;
 }
 
-/* One lead: the greeting in the serif. Everything after it is small, quiet sans. */
 .intro h1 {
   color: var(--strong);
-  font-family: var(--font-serif);
-  font-size: 2rem;
-  font-weight: 400;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
-  text-wrap: pretty;
-}
-
-.intro p {
-  margin-top: 1.25rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1.6;
   text-wrap: pretty;
 }
 
-.facts {
-  display: grid;
-  gap: 0.875rem;
-  margin-top: 2.25rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
+.intro p {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 
-.fact {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.fact dt, .not-found-code {
+.not-found-code {
   color: var(--muted);
   font-size: 0.875rem;
-}
-
-.fact dd {
-  min-width: 0;
-}
-
-.book-title {
-  color: var(--strong);
-  font-style: normal;
-  overflow-wrap: anywhere;
-}
-
-.book-author {
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.book-author::before {
-  content: " · ";
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1rem;
-  margin-block: -0.75rem;
+  gap: 0 1.125rem;
+  margin-top: 0.75rem;
+  margin-left: -0.125rem;
 }
 
 .links a {
@@ -276,11 +231,11 @@ main:focus {
   min-height: 2.75rem;
 }
 
-/* Entrance, once per visit: text leads, the drawing fades in under it, facts follow. */
+/* Entrance, once per visit: text leads, links follow, the drawing settles last. */
 @media (prefers-reduced-motion: no-preference) {
   .intro h1 { animation: rise 640ms var(--ease-out) both; }
-  .intro p { animation: rise 560ms var(--ease-out) 100ms both; }
-  .facts { animation: rise 520ms var(--ease-out) 170ms both; }
+  .intro p { animation: rise 560ms var(--ease-out) 90ms both; }
+  .links { animation: rise 520ms var(--ease-out) 150ms both; }
   .cozy-room { animation: settle 1000ms var(--ease-out) 260ms both; }
 }
 
@@ -366,15 +321,13 @@ main:focus {
   width: 14%;
 }
 
-.room-window-surround, .room-sill, .room-lamp-base, .room-houses, .room-cup {
+.room-window-surround, .room-sill, .room-lamp-base, .room-cup, .room-frame-paint, .room-tulip-vase {
   fill: var(--background);
 }
 
 /* Watercolour washes, mixed from the paper so they sit right in both themes. */
 .cozy-room {
   --wash-curtain: color-mix(in oklab, var(--background) 72%, #c0714f);
-  --wash-curtain-deep: color-mix(in oklab, var(--background) 58%, #a85c3e);
-  --wash-curtain-light: color-mix(in oklab, var(--background) 86%, #d08a68);
   --wash-wood: color-mix(in oklab, var(--background) 78%, #9b6d43);
   --wash-leaf: color-mix(in oklab, var(--background) 55%, #6d8c55);
   --wash-pot: color-mix(in oklab, var(--background) 62%, #b5643f);
@@ -388,7 +341,6 @@ main:focus {
 .room-cat { fill: var(--wash-cat); }
 .room-book { fill: var(--wash-book); }
 .room-lamp-shade { fill: var(--wash-shade); }
-.room-tree-crown { fill: var(--wash-leaf); fill-opacity: 0.8; }
 
 
 /* Sky palette per condition. Washes are muted so they sit inside an ink drawing. */
@@ -428,15 +380,10 @@ main:focus {
 .cozy-room[data-open="false"] .room-weather-art,
 .cozy-room[data-open="false"] .room-weather-art * { animation-play-state: paused; }
 
-.room-houses { stroke-opacity: 0.9; }
-.cozy-room[data-night="true"] .room-house-windows { fill: #e7c37a; fill-opacity: 0.55; }
-.room-distant-houses { fill: var(--background); fill-opacity: 0.35; }
 
 .room-sun-glow-core { stop-color: #f6d27a; stop-opacity: 0.55; }
 .room-sun-glow-edge { stop-color: #f6d27a; stop-opacity: 0; }
 .room-sun-disc { fill: #f2c25e; stroke: #b5862f; stroke-opacity: 0.5; }
-.room-sun-rays { stroke: #b5862f; stroke-opacity: 0.6; transform-origin: 164px 50px; animation: sun-turn 90s linear infinite; }
-.room-sun-glow { transform-origin: 164px 50px; animation: sun-glow 7s var(--ease-sine) infinite alternate; }
 
 .room-moon { fill: #efe5c4; fill-opacity: 0.9; stroke: none; }
 .room-stars { fill: #f3ead0; animation: twinkle 11s var(--ease-sine) infinite; }
@@ -482,39 +429,63 @@ main:focus {
 .cozy-room[data-open="true"]:is([data-weather="rain"], [data-weather="storm"], [data-weather="fog"]) .room-daylight { opacity: calc(var(--room-daylight-opacity) * 0.6); }
 .cozy-room[data-open="true"][data-night="true"] .room-daylight { opacity: calc(var(--room-daylight-opacity) * 0.5); }
 
-/* Curtains draw back like fabric: a soft slide, then a small swing that settles. */
-/* Folds gather toward the wall: the inner fold leads, the rest bunch up behind it.
-   Closing is one quick motion with no stagger. */
-.room-fold {
-  transform-box: fill-box;
-  transform-origin: left center;
-  transition: transform 420ms var(--ease-out);
+/* The canal view. House tones are washes on the same paper as everything else. */
+.cozy-room {
+  --brick: color-mix(in oklab, var(--background) 52%, #a8573b);
+  --green: color-mix(in oklab, var(--background) 50%, #4d6258);
+  --ochre: color-mix(in oklab, var(--background) 50%, #c99848);
+  --oxblood: color-mix(in oklab, var(--background) 50%, #7b3a30);
+  --stone: color-mix(in oklab, var(--background) 55%, #a9a092);
+  --water: color-mix(in oklab, var(--background) 40%, #46666e);
+  --pane: color-mix(in oklab, var(--background) 30%, #33404a);
+  --lit: #efc66f;
 }
-.cozy-room[data-open="true"] .room-fold {
-  transform: translateX(var(--gather)) scaleX(0.3);
-  transition: transform 780ms var(--ease-drawer) var(--lag);
+.cozy-room[data-night="true"] {
+  --brick: color-mix(in oklab, #1d2230 55%, #a8573b);
+  --green: color-mix(in oklab, #1d2230 55%, #4d6258);
+  --ochre: color-mix(in oklab, #1d2230 55%, #c99848);
+  --oxblood: color-mix(in oklab, #1d2230 55%, #7b3a30);
+  --stone: color-mix(in oklab, #1d2230 55%, #a9a092);
+  --water: color-mix(in oklab, #1d2230 65%, #46666e);
 }
-.room-fold-cloth { stroke-opacity: 0.5; }
-.room-cloth-deep { stop-color: var(--wash-curtain-deep); }
-.room-cloth-light { stop-color: var(--wash-curtain-light); }
-.room-cloth-mid { stop-color: var(--wash-curtain); }
-.room-fold-valley { stroke-opacity: 0.28; stroke-width: 0.9; }
-.cozy-room[data-open="true"] .room-fold-valley { stroke-opacity: 0.4; }
-.room-curtain-fabric, .room-curtain-sway { transform-box: fill-box; transform-origin: center top; }
-.cozy-room[data-open="true"] .room-curtain-fabric { animation: curtain-settle 1.6s var(--ease-out) 300ms both; }
-.cozy-room[data-open="true"] .room-curtain-right .room-curtain-fabric { animation-delay: 360ms; }
-.cozy-room[data-open="true"] .room-curtain-sway { animation: curtain-breathe 7.3s var(--ease-sine) 1.9s infinite; }
-.cozy-room[data-open="true"] .room-curtain-right .room-curtain-sway { animation-duration: 8.9s; animation-delay: 2.3s; }
-.cozy-room[data-open="true"][data-wind="breezy"] .room-curtain-sway { animation-duration: 5.1s; }
-.cozy-room[data-open="true"][data-wind="windy"] .room-curtain-sway { animation-name: curtain-gust; animation-duration: 4.3s; }
+.room-house { stroke-opacity: 0.8; }
+.room-house-brick { fill: var(--brick); }
+.room-house-green { fill: var(--green); }
+.room-house-ochre { fill: var(--ochre); }
+.room-house-oxblood { fill: var(--oxblood); }
+.room-house-stone { fill: var(--stone); }
+.room-house-window { fill: var(--pane); stroke-opacity: 0.55; stroke-width: 0.8; }
+.room-house-bars { stroke: var(--background); stroke-opacity: 0.7; stroke-width: 0.6; }
+.room-house-door { fill: var(--pane); stroke-opacity: 0.55; stroke-width: 0.8; }
+.cozy-room[data-night="true"] .room-house-window { fill: var(--lit); fill-opacity: 0.8; }
+.room-elm { fill: var(--wash-leaf); fill-opacity: 0.92; stroke-opacity: 0.6; }
+.cozy-room[data-night="true"] .room-elm { fill: color-mix(in oklab, #1d2230 60%, #6d8c55); }
+.room-elm-leaves, .room-elm-trunk { stroke-opacity: 0.55; }
+.room-quay { fill: var(--stone); stroke-opacity: 0.6; }
+.room-bike { stroke-opacity: 0.75; stroke-width: 0.8; }
+.room-water { fill: var(--water); stroke: none; }
+.room-reflections { opacity: 0.45; }
+.room-ripples { stroke: var(--background); stroke-opacity: 0.55; stroke-width: 0.8; animation: ripple-drift 7s var(--ease-sine) infinite alternate; }
+.room-ripples-slow { stroke-opacity: 0.35; animation: ripple-drift 11s var(--ease-sine) -4s infinite alternate-reverse; }
+.room-frame-paint { stroke-opacity: 0.6; stroke-width: 0.9; }
+.room-tulip-head { fill: color-mix(in oklab, var(--background) 35%, #c8483a); }
+.room-tulip-leaf { fill: var(--wash-leaf); }
 
-.room-casement { transform-box: fill-box; transition: transform 320ms var(--ease-out); }
-.cozy-room[data-open="true"] .room-casement { transition: transform 560ms var(--ease-drawer) 80ms; }
-.room-casement-left { transform-origin: left center; }
-.room-casement-right { transform-origin: right center; }
-.cozy-room[data-open="true"] .room-casement-left { transform: skewY(5deg) scaleX(0.28); }
-.cozy-room[data-open="true"] .room-casement-right { transform: skewY(-5deg) scaleX(0.28); }
-.cozy-room:has(.room-window-button:focus-visible) :is(.room-fold, .room-casement) { transition: none; }
+/* Curtains: two drawings, closed and tied back. Opening dissolves one into the other. */
+.room-linen { fill: var(--wash-curtain); fill-opacity: 0.88; stroke-opacity: 0.55; }
+.room-linen-folds { stroke-opacity: 0.25; stroke-width: 0.9; }
+.room-tieback { stroke-opacity: 0.7; stroke-width: 1.6; }
+.room-curtain-closed, .room-curtain-open { transition: opacity 320ms ease, filter 320ms ease; }
+.room-curtain-open { opacity: 0; filter: blur(1.5px); }
+.cozy-room[data-open="true"] .room-curtain-closed { opacity: 0; filter: blur(1.5px); transition-duration: 460ms; }
+.cozy-room[data-open="true"] .room-curtain-open { opacity: 1; filter: blur(0); transition-duration: 560ms; transition-delay: 80ms; }
+
+@keyframes ripple-drift {
+  from { transform: translateX(-1.5px); }
+  to { transform: translateX(1.5px); }
+}
+
+
 
 .room-lamplight { fill: #dcb36c; opacity: 0; transition: opacity 240ms var(--ease-out); }
 .cozy-room[data-lit="true"] .room-lamplight { opacity: 0.24; }
@@ -563,76 +534,14 @@ main:focus {
 .room-retry:active { color: var(--strong); }
 
 /* Ambient life: nested groups on unrelated periods, so the motion never visibly loops. */
-.room-leaves { transform-origin: 33px 147px; animation: leaf-sway 7.3s var(--ease-sine) -1s infinite; }
-.room-leaves-flutter { transform-origin: 33px 147px; animation: leaf-flutter 3.1s var(--ease-sine) -0.4s infinite; }
-.room-leaf { transform-box: fill-box; animation: leaf-tip 4.7s var(--ease-sine) infinite alternate; }
-.room-leaf-a { transform-origin: right bottom; }
-.room-leaf-b { transform-origin: left bottom; animation-duration: 5.9s; animation-delay: -2s; }
-.room-leaf-c { transform-origin: right center; animation-duration: 4.1s; animation-delay: -1.2s; }
-.cozy-room[data-open="true"][data-wind="windy"] .room-leaves { animation-duration: 4.2s; }
-.cozy-room[data-open="true"][data-wind="breezy"] .room-leaves { animation-duration: 5.6s; }
-.room-cat-body { transform-box: fill-box; transform-origin: center bottom; animation: cat-breathe 4.6s var(--ease-sine) -1.5s infinite; }
-.room-cat-head { transform-box: fill-box; transform-origin: 20% 90%; animation: cat-nod 13s var(--ease-sine) -4s infinite; }
-.room-cord-swing { transform-origin: 197px 120px; animation: cord-swing 5.3s var(--ease-sine) -0.6s infinite; }
 .room-steam-wisp { transform-box: fill-box; transform-origin: center bottom; animation: steam-rise 4.4s var(--ease-sine) -1s infinite; }
 .room-steam-wisp + .room-steam-wisp { animation-duration: 5.7s; animation-delay: -3.4s; }
 
-@keyframes leaf-sway {
-  0%, 100% { transform: rotate(-1.6deg); }
-  38% { transform: rotate(2.2deg); }
-  71% { transform: rotate(0.4deg); }
-}
-@keyframes leaf-flutter {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(0.9deg); }
-}
-@keyframes leaf-tip {
-  from { transform: rotate(-3deg); }
-  to { transform: rotate(4deg); }
-}
-@keyframes cat-breathe {
-  0%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(1.045); }
-}
-@keyframes cat-nod {
-  0%, 62%, 100% { transform: rotate(0deg); }
-  70%, 84% { transform: rotate(-5deg); }
-}
-@keyframes cord-swing {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: rotate(2deg); }
-}
 @keyframes steam-rise {
   0% { transform: translate(0, 2px) scaleY(0.7); opacity: 0; }
   25% { opacity: 0.75; }
   55% { transform: translate(1.2px, -4px) scaleY(1) skewX(6deg); opacity: 0.6; }
   100% { transform: translate(-0.6px, -11px) scaleY(1.15) skewX(-8deg); opacity: 0; }
-}
-@keyframes curtain-settle {
-  0% { transform: skewX(4deg); }
-  35% { transform: skewX(-2.2deg); }
-  62% { transform: skewX(1deg); }
-  82% { transform: skewX(-0.35deg); }
-  100% { transform: skewX(0deg); }
-}
-@keyframes curtain-breathe {
-  0%, 100% { transform: skewX(0deg); }
-  32% { transform: skewX(0.9deg); }
-  68% { transform: skewX(-0.6deg); }
-}
-@keyframes curtain-gust {
-  0%, 100% { transform: skewX(0deg); }
-  22% { transform: skewX(2.4deg); }
-  41% { transform: skewX(0.6deg); }
-  58% { transform: skewX(1.8deg); }
-  80% { transform: skewX(-0.8deg); }
-}
-@keyframes sun-turn {
-  to { transform: rotate(360deg); }
-}
-@keyframes sun-glow {
-  from { transform: scale(0.92); opacity: 0.8; }
-  to { transform: scale(1.06); opacity: 1; }
 }
 @keyframes twinkle {
   0%, 100% { opacity: 0.35; }
@@ -689,8 +598,6 @@ main:focus {
   .site-nav-shell { padding-top: 0.75rem; }
   .home-page { padding-block: 2.5rem 4rem; }
   .cozy-room { width: min(100%, 19rem); margin-top: 3.25rem; }
-  .intro h1 { font-size: 1.75rem; }
-  .fact { grid-template-columns: 4.75rem 1fr; gap: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

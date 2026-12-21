@@ -1,9 +1,6 @@
-import books from "@/content/books.json";
 import { CozyRoom } from "./cozy-room";
 
 export default function Page() {
-  const currentBook = books.find((book) => book.status === "reading");
-
   return (
     <main id="main-content" tabIndex={-1} className="page home-page">
       <header className="intro">
@@ -14,29 +11,11 @@ export default function Page() {
         <p>I build software for a living and read when I can.</p>
       </header>
 
-      <dl className="facts">
-        <div className="fact">
-          <dt>reading</dt>
-          <dd>
-            {currentBook ? (
-              <>
-                <cite className="book-title">{currentBook.title}</cite>
-                <span className="book-author">{currentBook.author}</span>
-              </>
-            ) : (
-              <span className="book-title">between books</span>
-            )}
-          </dd>
-        </div>
-        <div className="fact">
-          <dt>elsewhere</dt>
-          <dd className="links">
-            <a href="https://github.com/sewhail" target="_blank" rel="noreferrer">github</a>
-            <a href="https://linkedin.com/in/sewhail" target="_blank" rel="noreferrer">linkedin</a>
-            <a href="mailto:hello@sewhail.com">email</a>
-          </dd>
-        </div>
-      </dl>
+      <nav className="links" aria-label="Elsewhere">
+        <a href="https://github.com/sewhail" target="_blank" rel="noreferrer">github</a>
+        <a href="https://linkedin.com/in/sewhail" target="_blank" rel="noreferrer">linkedin</a>
+        <a href="mailto:hello@sewhail.com">email</a>
+      </nav>
 
       <CozyRoom />
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type CSSProperties } from "react";
+import { CanalView, Curtains, SillTulip, WindowFrame } from "./canal-view";
 import {
   AMSTERDAM_WEATHER_URL,
   parseWeather,
@@ -34,45 +35,6 @@ const timing = (duration: number, offset: number): CSSProperties => ({
   animationDelay: `${(-offset * duration).toFixed(2)}s`,
 });
 
-// A curtain is a row of folds. Opening pulls the inner fold first and the rest
-// bunch up behind it toward the wall, the way fabric gathers on a rod.
-const FOLD_WIDTHS = [13.6, 11.4, 14.8, 12.1, 14.2, 11.9];
-const CURTAIN_EDGE = 124.6; // stops short of the middle so a sliver of sky shows
-const FOLDS = (() => {
-  const total = FOLD_WIDTHS.reduce((sum, w) => sum + w, 0);
-  const k = (CURTAIN_EDGE - 49) / total;
-  let x = 49;
-  return FOLD_WIDTHS.map((w, i) => {
-    const a = x;
-    const b = x + w * k + 1.4;
-    x += w * k;
-    const m = (a + b) / 2;
-    const hem = 140.5 + [1.2, 0, 2.1, 0.6, 1.6, 0.2][i];
-    const lag = [130, 115, 95, 70, 40, 0][i];
-    return {
-      d: `M${a.toFixed(1)} 21C${(a - 0.9).toFixed(1)} 58 ${(a + 1.6).toFixed(1)} 102 ${(a + 0.5).toFixed(1)} ${hem}Q${m.toFixed(1)} ${(hem + 4.5).toFixed(1)} ${b.toFixed(1)} ${(hem - 0.8).toFixed(1)}C${(b + 1).toFixed(1)} 100 ${(b - 1.2).toFixed(1)} 60 ${b.toFixed(1)} 21Q${m.toFixed(1)} 18.4 ${a.toFixed(1)} 21Z`,
-      valley: `M${(m + 1.4).toFixed(1)} 26C${(m - 0.8).toFixed(1)} 64 ${(m + 1.8).toFixed(1)} 104 ${(m + 0.3).toFixed(1)} ${(hem + 1.2).toFixed(1)}`,
-      ring: a + 2,
-      style: { "--gather": `${(49 + i * 2.7 - a).toFixed(1)}px`, "--lag": `${lag}ms` } as CSSProperties,
-    };
-  });
-})();
-
-function Curtain({ side, cloth }: { side: "left" | "right"; cloth: string }) {
-  return (
-    <g className={`room-curtain room-curtain-${side}`}>
-      <g className="room-curtain-fabric"><g className="room-curtain-sway">
-        {FOLDS.map((fold, i) => (
-          <g key={i} className="room-fold" style={fold.style}>
-            <path className="room-fold-cloth" d={fold.d} fill={`url(#${cloth})`} />
-            <path className="room-fold-valley" d={fold.valley} fill="none" />
-            <circle cx={fold.ring} cy="19.2" r="1.4" fill="none" strokeOpacity="0.7" />
-          </g>
-        ))}
-      </g></g>
-    </g>
-  );
-}
 
 export function CozyRoom() {
   const [open, setOpen] = useState(false);
@@ -87,7 +49,6 @@ export function CozyRoom() {
   const inkId = `${id}-ink`;
   const deskInkId = `${id}-desk-ink`;
   const glowId = `${id}-glow`;
-  const clothId = `${id}-cloth`;
   const washId = `${id}-wash`;
   const fogId = `${id}-fog`;
   const captionId = `${id}-weather`;
@@ -153,12 +114,6 @@ export function CozyRoom() {
                   <stop offset="0" className="room-sky-top" />
                   <stop offset="1" className="room-sky-bottom" />
                 </linearGradient>
-                {/* Each fold is lit like a soft cylinder: shadowed edge, light crown. */}
-                <linearGradient id={clothId} x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" className="room-cloth-deep" />
-                  <stop offset="0.42" className="room-cloth-light" />
-                  <stop offset="1" className="room-cloth-mid" />
-                </linearGradient>
                 <radialGradient id={sunId}>
                   <stop offset="0" className="room-sun-glow-core" />
                   <stop offset="1" className="room-sun-glow-edge" />
@@ -168,7 +123,7 @@ export function CozyRoom() {
                   <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="warp" />
                   <feDisplacementMap in="SourceGraphic" in2="warp" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="wobble" />
                   <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="5" result="grain" />
-                  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.35" result="tooth" />
+                  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.22" result="tooth" />
                   <feComposite in="wobble" in2="tooth" operator="in" />
                 </filter>
                 {/* Mottles the sky like a watercolour wash on paper. */}
@@ -192,9 +147,8 @@ export function CozyRoom() {
                   <g className="room-weather-art">
                     {kind === "storm" && <rect className="room-lightning" x="61" y="29" width="133" height="113" stroke="none" />}
                     {sunny && <g className="room-sun">
-                      <circle className="room-sun-glow" cx="164" cy="50" r="24" fill={`url(#${sunId})`} stroke="none" />
-                      <circle className="room-sun-disc" cx="164" cy="50" r="8" />
-                      <path className="room-sun-rays" d="m164 36 0-4m10 8 3-2m1 9h4m-8 10 2 3m-12 1v3m-10-6-3 2m-2-10h-4m7-9-2-3" fill="none" />
+                      <circle cx="166" cy="41" r="20" fill={`url(#${sunId})`} stroke="none" />
+                      <circle className="room-sun-disc" cx="166" cy="41" r="6.5" />
                     </g>}
                     {weather && !weather.isDay && <g>
                       {!cloudy && <g className="room-stars" fill="currentColor" stroke="none">
@@ -218,19 +172,7 @@ export function CozyRoom() {
                         </g>
                       ))}
                     </g>}
-                    <g className="room-distant-houses" strokeOpacity="0.3">
-                      <path d="M59 121V98l10-7 10 7v23m0 0V91l12-10 12 10v30m0 0V99h19v22m0 0V94l12-8 11 8v27m0 0V88h15v33m0 0V97l12-9 12 9v24m0 0v-19h17v19" />
-                    </g>
-                    <g className="room-houses">
-                      <path d="M57 134v-23h7v-11l10-11 10 11v11h7v23Zm39 0v-23l14-10 14 10v23Zm32 0v-28h7v-7h6v-7h8v7h6v7h7v28Zm39 0v-24h5V99h17v11h9v24Z" />
-                      <path className="room-house-windows" d="M68 114h5v6h-5Zm10 0h5v6h-5Zm-10 12h5v7h-5Zm10 0h5v7h-5Zm24-10h5v6h-5Zm10 0h5v6h-5Zm-10 12h5v6h-5Zm10 0h5v6h-5Zm24-18h5v6h-5Zm11 0h5v6h-5Zm-11 12h5v6h-5Zm11 0h5v6h-5Zm28-8h5v6h-5Zm10 0h5v6h-5Z" strokeOpacity="0.6" />
-                      <path d="M69 103h10m23 8h16m17-5h20m18-6h17M58 134h140" strokeOpacity="0.65" />
-                    </g>
-                    <g className="room-tree" strokeOpacity="0.6">
-                      <path d="M91 133v-12" />
-                      <path className="room-tree-crown" d="M91 126c-8 0-8-9-3-10-2-6 7-8 8-2 6 0 7 10 1 12Z" />
-                    </g>
-                    <path d="M61 137q61-2 133 0m-122 4h18m13-1h27m13 1h12m13-1h20" strokeOpacity="0.35" />
+                    <CanalView />
                     {wet && <g className="room-rain">
                       {RAIN.map((p, i) => {
                         const x = 58 + p.x * 142;
@@ -238,7 +180,7 @@ export function CozyRoom() {
                         return <path key={i} d={`M${x.toFixed(1)} ${(26 + p.y * 30).toFixed(1)}l-1.6 ${len.toFixed(1)}`} style={timing(0.75 + p.d * 0.55, p.t)} strokeOpacity={0.45 + p.d * 0.5} />;
                       })}
                       <g className="room-puddle">
-                        {[0, 1, 2].map((i) => <ellipse key={i} cx={84 + i * 41} cy={139.5} rx="4" ry="0.9" style={timing(2.1 + i * 0.5, i * 0.37)} />)}
+                        {[0, 1, 2].map((i) => <ellipse key={i} cx={84 + i * 41} cy={134 + i * 2.5} rx="3.5" ry="0.8" style={timing(2.1 + i * 0.5, i * 0.37)} />)}
                       </g>
                     </g>}
                     {snowy && <g className="room-snow">
@@ -259,6 +201,7 @@ export function CozyRoom() {
                     </g>}
                   </g>
                 </g>
+                <WindowFrame />
                 {frosty && <g className="room-frost" stroke="none">
                   {FROST_CORNERS.map((c, i) => (
                     <g key={i} transform={`translate(${c.x} ${c.y}) scale(${c.sx} ${c.sy})`}>
@@ -272,17 +215,13 @@ export function CozyRoom() {
                 <g className="room-glass-reflection" stroke="none" fill="currentColor">
                   <path d="m68 35 18 1-18 38Zm15 0h7l-22 49v-8Zm51 1h17l-17 37Z" />
                 </g>
-                <g>
-                  <g className="room-casement room-casement-left"><path d="m63 30 63 1 1 110-65-1Z" /><path d="m64 83 61 1m-7 7v10m-3-9h3" /></g>
-                  <g className="room-casement room-casement-right"><path d="m129 31 63-1 1 110-65 1Z" /><path d="m130 84 61-1m-54 8v10m0-9h3" /></g>
-                  <path className="room-sill" d="m51 147 153 1 6 5q-81 2-164 0Z" />
-                  <path d="m46 153 1 3q81 2 162 0l1-3" strokeOpacity="0.55" />
-                  <path d="M44 18q84-3 167 0" />
-                </g>
+                <path className="room-sill" d="m51 147 153 1 6 5q-81 2-164 0Z" />
+                <path d="m46 153 1 3q81 2 162 0l1-3" strokeOpacity="0.55" />
+                <SillTulip />
+                <path d="M44 18q84-3 167 0" />
                 <circle cx="41" cy="18" r="2" fill="currentColor" stroke="none" />
                 <circle cx="214" cy="18" r="2" fill="currentColor" stroke="none" />
-                <Curtain side="left" cloth={clothId} />
-                <g transform="matrix(-1 0 0 1 255 0)"><Curtain side="right" cloth={clothId} /></g>
+                <Curtains />
               </g>
             </svg>
             <button type="button" className="room-window-button" aria-label={open ? "Close the window" : "Open the window to see the weather in Amsterdam"} aria-expanded={open} aria-controls={captionId} onClick={() => setOpen(!open)} />
@@ -295,7 +234,7 @@ export function CozyRoom() {
                 <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="warp" />
                 <feDisplacementMap in="SourceGraphic" in2="warp" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="wobble" />
                 <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="2" result="grain" />
-                <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.35" result="tooth" />
+                <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.22" result="tooth" />
                 <feComposite in="wobble" in2="tooth" operator="in" />
               </filter>
               <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
