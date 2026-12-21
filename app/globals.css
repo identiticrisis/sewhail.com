@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Geist";
-  src: url("/fonts/geist-latin.woff2") format("woff2");
+  font-family: "Switzer";
+  src: url("/fonts/switzer-variable.woff2") format("woff2");
   font-style: normal;
-  font-weight: 400 500;
+  font-weight: 100 900;
   font-display: swap;
 }
 
@@ -25,7 +25,7 @@
   --link-line-hover: rgba(255, 255, 255, 0.5);
   --selection-background: rgba(255, 255, 255, 0.15);
   --rule: rgba(255, 255, 255, 0.08);
-  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-sans: "Switzer", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
 }
 
 :root[data-theme="light"] {
@@ -197,19 +197,25 @@ main:focus {
   padding-block: 4.5rem 6rem;
 }
 
+.intro h1, .intro p {
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
 .intro h1 {
   color: var(--strong);
-  font-size: 1rem;
   font-weight: 500;
-  line-height: 1.6;
-  text-wrap: pretty;
 }
 
 .intro p {
   margin-top: 0.75rem;
-  font-size: 1rem;
-  line-height: 1.6;
-  text-wrap: pretty;
+}
+
+/* On larger screens the text can sit a touch smaller and lighter. */
+@media (min-width: 640px) {
+  .intro h1, .intro p, .links { font-size: 0.9375rem; }
 }
 
 .not-found-code {
