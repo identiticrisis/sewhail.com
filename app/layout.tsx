@@ -43,9 +43,22 @@ const themeScript = `
   })();
 `;
 
+// Just enough for link previews: a title and the share image.
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sewhail.com"),
   title: "suhail",
   icons: { icon: "/icon.svg?v=6" },
+  openGraph: {
+    title: "suhail",
+    url: "/",
+    type: "website",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "A drawing of a window onto Amsterdam canal houses, above a desk with a lamp and a sleeping cat" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "suhail",
+    images: ["/og.jpg"],
+  },
 };
 
 export default function RootLayout({
