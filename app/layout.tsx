@@ -52,12 +52,12 @@ export const metadata: Metadata = {
     title: "suhail",
     url: "/",
     type: "website",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "A drawing of a window onto Amsterdam canal houses, above a desk with a lamp and a sleeping cat" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "A cream circle on a dark background" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "suhail",
-    images: ["/og.jpg"],
+    images: ["/og.png"],
   },
 };
 
