@@ -5,7 +5,10 @@ import { SiteNav } from './site-nav'
 const themeScript = `
   (() => {
     const now = new Date();
-    const hour = now.getHours();
+    let hour = now.getHours();
+    try {
+      hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Amsterdam" }).format(now));
+    } catch {}
     const automaticTheme = hour >= 7 && hour < 19 ? "light" : "dark";
     const overrideKey = "theme-override";
     let theme = automaticTheme;
@@ -32,6 +35,7 @@ const themeScript = `
     } catch {}
 
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.evening = String(automaticTheme === "dark");
     const themeColor = document.createElement("meta");
     themeColor.name = "theme-color";
     themeColor.content = theme === "light" ? "#f5ecd9" : "#1a1a18";
@@ -39,39 +43,9 @@ const themeScript = `
   })();
 `;
 
-const siteDescription = "Suhail. Software and books.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sewhail.com"),
-  title: "suhail.",
-  description: siteDescription,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "suhail.",
-    description: siteDescription,
-    url: "/",
-    siteName: "suhail.",
-    type: "website",
-    locale: "en_US",
-    images: [
-      {
-        url: "/social-card-art.jpg",
-        width: 1200,
-        height: 630,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "suhail.",
-    description: siteDescription,
-    images: ["/social-card-art.jpg"],
-  },
-  icons: {
-    icon: '/icon.svg?v=5',
-  },
+  title: "suhail",
+  icons: { icon: "/icon.svg?v=6" },
 };
 
 export default function RootLayout({
@@ -82,6 +56,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="darkreader-lock" />
+        <link rel="preload" href="/fonts/switzer-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
