@@ -23,7 +23,6 @@
   --strong: #ecebe6;
   --link-line: rgba(255, 255, 255, 0.18);
   --link-line-hover: rgba(255, 255, 255, 0.5);
-  --selection-background: rgba(255, 255, 255, 0.15);
   --rule: rgba(255, 255, 255, 0.08);
   --font-sans: "Switzer", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
 }
@@ -39,7 +38,6 @@
   --strong: #211e19;
   --link-line: rgba(36, 32, 25, 0.2);
   --link-line-hover: rgba(36, 32, 25, 0.5);
-  --selection-background: #dfcfb3;
   --rule: rgba(74, 61, 48, 0.12);
 }
 
@@ -64,8 +62,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Selection borrows the curtain's terracotta. */
 ::selection {
-  background: var(--selection-background);
+  background: color-mix(in oklab, var(--background) 62%, #c0714f);
   color: var(--strong);
 }
 
@@ -207,6 +206,7 @@ main:focus {
 .intro h1 {
   color: var(--strong);
   font-weight: 500;
+  text-wrap: balance;
 }
 
 .intro p {
@@ -216,11 +216,6 @@ main:focus {
 /* On larger screens the text can sit a touch smaller and lighter. */
 @media (min-width: 640px) {
   .intro h1, .intro p, .links { font-size: 0.9375rem; }
-}
-
-.not-found-code {
-  color: var(--muted);
-  font-size: 0.875rem;
 }
 
 .links {
@@ -251,21 +246,6 @@ main:focus {
 
 @keyframes settle {
   from { opacity: 0; transform: translateY(4px); }
-}
-
-.not-found-page {
-  display: grid;
-  align-content: center;
-  min-height: calc(100svh - 6rem);
-  max-width: 38rem;
-}
-
-.not-found-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  margin-top: 0.5rem;
-  font-size: 0.9375rem;
 }
 
 /* ---------- the room ---------- */
@@ -496,18 +476,40 @@ main:focus {
 @media (hover: hover) and (pointer: fine) {
   .cozy-room[data-open="false"]:has(.room-window-button:hover) .room-curtain-closed { transform: translateX(-2.5px); }
 }
-.room-curtain-open { opacity: 0; filter: blur(1.5px); }
-.cozy-room[data-open="true"] .room-curtain-closed { opacity: 0; filter: blur(1.5px); transition-duration: 460ms; }
-.cozy-room[data-open="true"] .room-curtain-open { opacity: 1; filter: blur(0); transition-duration: 560ms; transition-delay: 80ms; }
+/* Opening carries the hover peek on: the closed drawing keeps drifting outward as
+   it fades, and the tied-back one settles in from just inside its final place. */
+.room-curtain-open { opacity: 0; filter: blur(1.5px); transform: translateX(3px); }
+.cozy-room[data-open="true"] .room-curtain-closed { opacity: 0; filter: blur(1.5px); transform: translateX(-6px); transition-duration: 460ms; }
+.cozy-room[data-open="true"] .room-curtain-open { opacity: 1; filter: blur(0); transform: none; transition-duration: 560ms; transition-delay: 80ms; }
 
 @keyframes ripple-drift {
   from { transform: translateX(-1.5px); }
   to { transform: translateX(1.5px); }
 }
 
+/* 5: passersby start outside the glass, so with motion off they stay unseen. */
+.room-cyclist { transform: translateX(-40px); animation: cyclist-pass 47s linear 7s infinite; }
+.room-boat { transform: translateX(40px); animation: boat-pass 73s linear 24s infinite; }
+.room-cyclist-coat { fill: color-mix(in oklab, var(--background) 45%, #5b7894); }
+.room-cyclist-head { fill: var(--background); }
+.room-boat-hull { fill: color-mix(in oklab, var(--background) 50%, #7b3a30); }
+.room-boat-cabin { fill: var(--background); }
 
+@keyframes cyclist-pass {
+  0% { transform: translateX(-40px); }
+  13% { transform: translateX(170px); }
+  13.01%, 100% { transform: translateX(-40px); }
+}
+@keyframes boat-pass {
+  0% { transform: translateX(40px); }
+  30% { transform: translateX(-180px); }
+  30.01%, 100% { transform: translateX(40px); }
+}
 
 .room-lamplight { fill: #dcb36c; opacity: 0; }
+/* After dark the lamp is already on when you arrive, without the switch-on flicker. */
+.cozy-room[data-lit="auto"] .room-lamplight { opacity: 0.24; }
+.cozy-room[data-lit="auto"] .room-lamp-shade { fill: color-mix(in oklab, var(--background) 25%, #f0c15e); }
 /* An old bulb: it catches, dips once, then settles warm. Off is a quick fade. */
 .cozy-room[data-lit="true"] .room-lamplight { animation: lamp-on 900ms ease-out forwards; }
 .cozy-room[data-lit="false"] .room-lamplight { animation: lamp-off 220ms ease-out forwards; }
@@ -561,6 +563,9 @@ main:focus {
 .room-retry:active { color: var(--strong); }
 
 /* Ambient life: nested groups on unrelated periods, so the motion never visibly loops. */
+.room-steam { transform-box: fill-box; transform-origin: center bottom; transition: transform 1.6s var(--ease-sine); }
+.cozy-room[data-open="true"]:is([data-wind="breezy"], [data-wind="windy"]) .room-steam { transform: skewX(18deg) translateX(1px); }
+.cozy-room[data-open="true"][data-wind="windy"] .room-steam { transform: skewX(30deg) translateX(2px); }
 .room-steam-wisp { transform-box: fill-box; transform-origin: center bottom; animation: steam-rise 4.4s var(--ease-sine) -1s infinite; }
 .room-steam-wisp + .room-steam-wisp { animation-duration: 5.7s; animation-delay: -3.4s; }
 
@@ -684,4 +689,15 @@ main:focus {
 }
 @keyframes weather-in {
   from { opacity: 0; }
+}
+
+/* 4: at night the washes mix with a warm umber, not the near-black page, so they stay cosy. */
+:root:not([data-theme="light"]) .cozy-room {
+  --wash-curtain: color-mix(in oklab, #2b231c 48%, #c0714f);
+  --wash-wood: color-mix(in oklab, #2b231c 52%, #a87648);
+  --wash-leaf: color-mix(in oklab, #2b231c 45%, #7a9a5e);
+  --wash-pot: color-mix(in oklab, #2b231c 45%, #b9683f);
+  --wash-cat: color-mix(in oklab, #2b231c 40%, #d48d47);
+  --wash-book: color-mix(in oklab, #2b231c 48%, #6b88a6);
+  --wash-shade: color-mix(in oklab, #2b231c 38%, #ddab4f);
 }

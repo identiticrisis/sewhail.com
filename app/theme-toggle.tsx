@@ -92,6 +92,7 @@ export function ThemeToggle() {
     let boundaryTimer: number | undefined;
 
     function syncTheme() {
+      document.documentElement.dataset.evening = String(getAutomaticTheme() === "dark");
       const theme = getThemeForNow();
       applyTheme(theme);
       updateLabel(theme);

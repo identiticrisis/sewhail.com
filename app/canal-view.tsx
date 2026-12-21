@@ -72,9 +72,12 @@ const HOUSES: House[] = [
   },
 ];
 
-export function CanalView() {
+// `ink` is the pencil filter. It goes on the still drawing only: filtering
+// anything that moves would re-run the filter every frame.
+export function CanalView({ ink, passersby }: { ink: string; passersby: boolean }) {
   return (
     <g className="room-canal">
+      <g filter={`url(#${ink})`}>
       {HOUSES.map((house, i) => (
         <g key={i} transform={`rotate(${house.lean} ${house.pivot} ${QUAY})`}>
           <path className={`room-house ${house.tone}`} d={house.body} />
@@ -111,11 +114,39 @@ export function CanalView() {
         <path className="room-house-oxblood" d="M138.5 122h24v13q-12 3-24 0Z" />
         <path className="room-house-stone" d="M163.5 122h33v12q-16 3-33 0Z" />
       </g>
+      </g>
+      {passersby && <Passersby />}
       <g className="room-ripples" fill="none">
         <path d="M62 126h9m12 3h7m11-2h10m14 4h6m10-3h11m12 4h8m-115 5h8m14-1h11m18 2h7m13-1h12m12 2h9" />
         <path className="room-ripples-slow" d="M67 132h6m19-4h5m20 7h8m22-5h6m17 4h7m-93 6h10m28-1h8m29 1h9" />
       </g>
     </g>
+  );
+}
+
+// Now and then someone cycles along the quay, or a small boat drifts down the
+// canal. Only in decent weather, only while the curtains are open.
+function Passersby() {
+  return (
+    <>
+      <g className="room-cyclist">
+        <g transform="translate(40 116.2)">
+          <path d="M2.4 0a2.4 2.4 0 1 1 0-.1Zm8.6 0a2.4 2.4 0 1 1 0-.1Z" fill="none" strokeWidth="0.8" />
+          <path d="M0 0l3-4h4.2L8.6 0M3 -4l2 4 2.2-4M7.6-5.6l-.6 1.6" fill="none" strokeWidth="0.8" />
+          <path className="room-cyclist-coat" d="M4.6-4.2 6.4-9.6l2.6.6-1.6 5Z" strokeWidth="0.7" />
+          <circle className="room-cyclist-head" cx="7.4" cy="-11.4" r="1.5" strokeWidth="0.7" />
+          <path d="M8.6-8.6 10.4-6" fill="none" strokeWidth="0.7" />
+        </g>
+      </g>
+      <g className="room-boat">
+        <g transform="translate(200 131)">
+          <path className="room-boat-hull" d="M0 0h17l-2.4 3H2Z" strokeWidth="0.8" />
+          <path className="room-boat-cabin" d="M4 0v-2.8h6.5V0" strokeWidth="0.7" />
+          <path d="M13.5 0v-4.2" fill="none" strokeWidth="0.7" />
+          <path d="M-1 4.4h19" fill="none" strokeOpacity="0.4" strokeWidth="0.6" />
+        </g>
+      </g>
+    </>
   );
 }
 

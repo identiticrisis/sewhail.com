@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { CanalView, Curtains, SillTulip, WindowFrame } from "./canal-view";
 import {
   AMSTERDAM_WEATHER_URL,
@@ -30,6 +30,35 @@ const FROST_CORNERS = [
   { x: 194, y: 142, sx: -1, sy: -1 },
 ];
 
+// After dark in Amsterdam the lamp starts on. The theme script sets the flag.
+function subscribeEvening(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-evening"] });
+  return () => observer.disconnect();
+}
+const isEvening = () => document.documentElement.dataset.evening === "true";
+
+// One weather lookup is shared by every visit for ten minutes.
+const WEATHER_CACHE = "amsterdam-weather";
+const WEATHER_TTL = 600000;
+
+function readCachedWeather(): Weather | null {
+  try {
+    const raw = localStorage.getItem(WEATHER_CACHE);
+    if (!raw) return null;
+    const { at, data } = JSON.parse(raw) as { at: number; data: unknown };
+    return Date.now() - at < WEATHER_TTL ? parseWeather(data) : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheWeather(data: unknown) {
+  try {
+    localStorage.setItem(WEATHER_CACHE, JSON.stringify({ at: Date.now(), data }));
+  } catch {}
+}
+
 const timing = (duration: number, offset: number): CSSProperties => ({
   animationDuration: `${duration.toFixed(2)}s`,
   animationDelay: `${(-offset * duration).toFixed(2)}s`,
@@ -41,6 +70,8 @@ export function CozyRoom() {
   // null until first touched, so the switch-off fade never plays on load.
   const [lit, setLit] = useState<boolean | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const evening = useSyncExternalStore(subscribeEvening, isEvening, () => false);
+  const lampOn = lit ?? evening;
   const [weather, setWeather] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -112,9 +143,17 @@ export function CozyRoom() {
           if (active) setWeather(preview);
           return;
         }
+        const cached = readCachedWeather();
+        if (cached) {
+          await Promise.resolve();
+          if (active) { setWeather(cached); setFailed(false); }
+          return;
+        }
         const response = await fetch(AMSTERDAM_WEATHER_URL, { signal: request.signal });
         if (!response.ok) throw new Error("Weather unavailable");
-        const next = parseWeather(await response.json());
+        const data = await response.json();
+        const next = parseWeather(data);
+        cacheWeather(data);
         if (active) { setWeather(next); setFailed(false); }
       } catch {
         if (active) { setWeather(null); setFailed(true); }
@@ -135,6 +174,7 @@ export function CozyRoom() {
   const sunny = weather?.isDay && (kind === "clear" || weather.code === 2);
   const feel = weather ? temperatureFeel(weather.temperature) : undefined;
   const frosty = feel === "freezing" || feel === "cold";
+  const passersby = kind === "clear" || kind === "cloudy";
   const wind = weather ? weather.wind >= 20 ? "windy" : weather.wind >= 8 ? "breezy" : "calm" : undefined;
 
   return (
@@ -142,7 +182,7 @@ export function CozyRoom() {
       ref={rootRef}
       className="cozy-room"
       data-open={open}
-      data-lit={lit ?? undefined}
+      data-lit={lit === null ? (evening ? "auto" : undefined) : String(lit)}
       data-weather={kind}
       data-feel={feel}
       data-wind={wind}
@@ -180,8 +220,8 @@ export function CozyRoom() {
                   <feGaussianBlur stdDeviation="2.2" />
                 </filter>
               </defs>
-              <g stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${inkId})`}>
-                <g>
+              <g stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+                <g filter={`url(#${inkId})`}>
                   <path d="M51 20h153v129H51Zm0 0 6 6m147-6-6 6M51 149l6-6m147 6-6-6" strokeOpacity="0.4" />
                   <path className="room-window-surround" d="M57 26q70-1 141 0v117q-70 1-141 0Z" />
                   <path d="M60 29h135v112H60Z" strokeOpacity="0.45" />
@@ -216,7 +256,7 @@ export function CozyRoom() {
                         </g>
                       ))}
                     </g>}
-                    <CanalView />
+                    <CanalView ink={inkId} passersby={passersby} />
                     {wet && <g className="room-rain">
                       {RAIN.map((p, i) => {
                         const x = 58 + p.x * 142;
@@ -245,7 +285,7 @@ export function CozyRoom() {
                     </g>}
                   </g>
                 </g>
-                <WindowFrame />
+                <g filter={`url(#${inkId})`}><WindowFrame /></g>
                 {frosty && <g className="room-frost" stroke="none">
                   {FROST_CORNERS.map((c, i) => (
                     <g key={i} transform={`translate(${c.x} ${c.y}) scale(${c.sx} ${c.sy})`}>
@@ -259,13 +299,15 @@ export function CozyRoom() {
                 <g className="room-glass-reflection" stroke="none" fill="currentColor">
                   <path d="m68 35 18 1-18 38Zm15 0h7l-22 49v-8Zm51 1h17l-17 37Z" />
                 </g>
-                <path className="room-sill" d="m51 147 153 1 6 5q-81 2-164 0Z" />
-                <path d="m46 153 1 3q81 2 162 0l1-3" strokeOpacity="0.55" />
-                <SillTulip />
-                <path d="M44 18q84-3 167 0" />
-                <circle cx="41" cy="18" r="2" fill="currentColor" stroke="none" />
-                <circle cx="214" cy="18" r="2" fill="currentColor" stroke="none" />
-                <Curtains />
+                <g filter={`url(#${inkId})`}>
+                  <path className="room-sill" d="m51 147 153 1 6 5q-81 2-164 0Z" />
+                  <path d="m46 153 1 3q81 2 162 0l1-3" strokeOpacity="0.55" />
+                  <SillTulip />
+                  <path d="M44 18q84-3 167 0" />
+                  <circle cx="41" cy="18" r="2" fill="currentColor" stroke="none" />
+                  <circle cx="214" cy="18" r="2" fill="currentColor" stroke="none" />
+                  <Curtains />
+                </g>
               </g>
             </svg>
             <button type="button" className="room-window-button" aria-label={open ? "Close the window" : "Open the window to see the weather in Amsterdam"} aria-expanded={open} aria-controls={captionId} onClick={() => setOpen(!open)} />
@@ -317,10 +359,6 @@ export function CozyRoom() {
               <path className="room-book" d="m118 166 1 5 2-1 2 1-1-6Z" />
               <path className="room-cup" d="M155 153c9-3 11 7 0 7m-13-8 1 10q5 4 11 0l2-10" />
               <ellipse className="room-cup" cx="149" cy="152" rx="7" ry="2.5" />
-              <g className="room-steam">
-                <path className="room-steam-wisp" d="M146 147q-3-3 0-6t0-6" />
-                <path className="room-steam-wisp" d="M152 147q3-3 0-6t0-6" />
-              </g>
               <g className="room-lamplight" stroke="none" filter={`url(#${glowId})`}><path d="m175 119 21-7 22 51q-32 7-67 2Z" /><ellipse cx="183" cy="164" rx="34" ry="3" /></g>
               <path d="M210 165q9 2 9 7 0 7 10 6" opacity="0.65" />
               <path className="room-lamp-base" d="M185 166q1-5 8-6h13q8 0 9 5-14 4-30 1Z" />
@@ -336,6 +374,11 @@ export function CozyRoom() {
                 <path className="room-cat" d="m159 187 1-6 5 4 6-3 1 6q5 7-3 8-11 1-10-9Z" />
                 <path d="m162 189 3 1m3-1 3-1m-6 5h3" />
               </g>
+            </g>
+            {/* Steam moves all the time, so it stays outside the pencil filter. */}
+            <g className="room-steam" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" fill="none">
+              <path className="room-steam-wisp" d="M146 147q-3-3 0-6t0-6" />
+              <path className="room-steam-wisp" d="M152 147q3-3 0-6t0-6" />
             </g>
           </svg>
           <div className="room-plant" aria-hidden="true">
@@ -354,7 +397,7 @@ export function CozyRoom() {
               </g>
             </svg>
           </div>
-          <button type="button" className="room-lamp-button" aria-label="Reading lamp" aria-pressed={!!lit} onClick={() => setLit(!lit)} title={lit ? "Turn off the lamp" : "Turn on the lamp"} />
+          <button type="button" className="room-lamp-button" aria-label="Reading lamp" aria-pressed={lampOn} onClick={() => setLit(!lampOn)} title={lampOn ? "Turn off the lamp" : "Turn on the lamp"} />
         </div>
         <div className="room-caption">
           {!open && <p className="room-hint" aria-hidden="true">open the window</p>}

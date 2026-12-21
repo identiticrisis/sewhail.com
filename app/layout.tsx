@@ -35,6 +35,7 @@ const themeScript = `
     } catch {}
 
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.evening = String(automaticTheme === "dark");
     const themeColor = document.createElement("meta");
     themeColor.name = "theme-color";
     themeColor.content = theme === "light" ? "#f5ecd9" : "#1a1a18";
