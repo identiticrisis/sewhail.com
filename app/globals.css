@@ -196,10 +196,14 @@ main:focus {
   padding-block: 2.75rem 5rem;
 }
 
+/* Small, quiet type: 15px on phones, 14px from 640px up. Normal tracking,
+   since small text needs its letters a little apart. */
+.intro h1, .intro p, .links {
+  font-size: 0.9375rem;
+}
+
 .intro h1, .intro p {
-  font-size: 1rem;
   line-height: 1.6;
-  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 
@@ -213,9 +217,8 @@ main:focus {
   margin-top: 0.75rem;
 }
 
-/* On larger screens the text can sit a touch smaller and lighter. */
 @media (min-width: 640px) {
-  .intro h1, .intro p, .links { font-size: 0.9375rem; }
+  .intro h1, .intro p, .links { font-size: 0.875rem; }
 }
 
 .links {
