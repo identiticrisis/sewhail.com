@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { CanalView, Curtains, SillTulip, WindowFrame } from "./canal-view";
 import {
   AMSTERDAM_WEATHER_URL,
@@ -38,7 +38,9 @@ const timing = (duration: number, offset: number): CSSProperties => ({
 
 export function CozyRoom() {
   const [open, setOpen] = useState(false);
-  const [lit, setLit] = useState(false);
+  // null until first touched, so the switch-off fade never plays on load.
+  const [lit, setLit] = useState<boolean | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [weather, setWeather] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -52,6 +54,47 @@ export function CozyRoom() {
   const washId = `${id}-wash`;
   const fogId = `${id}-fog`;
   const captionId = `${id}-weather`;
+
+  // First visit only: the outlines ink in top to bottom, then the washes come up.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (localStorage.getItem("room-inked")) return;
+    } catch {
+      return;
+    }
+    const box = root.getBoundingClientRect();
+    const skip = ".room-weather-art, .room-curtain-open, .room-daylight, .room-lamplight, .room-steam, .room-contact-shadows, .room-frost, .room-glass-reflection";
+    const lines = [...root.querySelectorAll<SVGGeometryElement>("svg path, svg circle, svg ellipse")]
+      .filter((el) => !el.closest(skip) && getComputedStyle(el).stroke !== "none");
+    root.dataset.inking = "true";
+    const animations = lines.flatMap((el) => {
+      const ctm = el.getScreenCTM();
+      // Mirrored drawings (the right curtain) report a negative scale.
+      const scale = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
+      const length = el.getTotalLength() * scale + 2;
+      if (!Number.isFinite(length) || length <= 2) return [];
+      const depth = (el.getBoundingClientRect().top - box.top) / Math.max(box.height, 1);
+      el.style.strokeDasharray = `${length} ${length}`;
+      const animation = el.animate(
+        [{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
+        { duration: 700 + Math.min(length, 300), delay: 250 + depth * 650, easing: "cubic-bezier(0.37, 0, 0.63, 1)", fill: "backwards" },
+      );
+      animation.finished.then(() => { el.style.strokeDasharray = ""; }, () => {});
+      return [animation];
+    });
+    const washes = window.setTimeout(() => {
+      delete root.dataset.inking;
+      try { localStorage.setItem("room-inked", "1"); } catch {}
+    }, 1150);
+    return () => {
+      window.clearTimeout(washes);
+      animations.forEach((animation) => animation.cancel());
+      lines.forEach((el) => { el.style.strokeDasharray = ""; });
+      delete root.dataset.inking;
+    };
+  }, []);
 
   // Fetch before the window opens so the sky is ready the moment it does.
   useEffect(() => {
@@ -96,9 +139,10 @@ export function CozyRoom() {
 
   return (
     <div
+      ref={rootRef}
       className="cozy-room"
       data-open={open}
-      data-lit={lit}
+      data-lit={lit ?? undefined}
       data-weather={kind}
       data-feel={feel}
       data-wind={wind}
@@ -287,7 +331,7 @@ export function CozyRoom() {
               <path d="M173 121q14-2 27-8m-14-13-5 13" opacity="0.65" />
               <g className="room-lamp-cord"><g className="room-cord-swing"><path d="M197 120q-1 7 0 12" /><path d="M197 132q3 2 0 5-3-2 0-5Z" /></g></g>
               <ellipse cx="153" cy="195" rx="31" ry="3.2" fill="currentColor" fillOpacity="0.04" strokeOpacity="0.2" />
-              <g className="room-cat-body"><path className="room-cat" d="M133 193c-2-8 8-13 19-10 9 1 17 6 14 11-9 4-26 4-33-1Z" /><path d="M136 187c-8 5-4 10 5 9 7 0 9-5 4-6-4-2-6 1-4 3m9-8 2 2m-7-3 2 2" /></g>
+              <g className="room-cat-body"><path className="room-cat" d="M133 193c-2-8 8-13 19-10 9 1 17 6 14 11-9 4-26 4-33-1Z" /><path className="room-cat-tail" d="M136 187c-8 5-4 10 5 9 7 0 9-5 4-6-4-2-6 1-4 3" /><path d="M150 185l2 2m-7-3 2 2" /></g>
               <g className="room-cat-head">
                 <path className="room-cat" d="m159 187 1-6 5 4 6-3 1 6q5 7-3 8-11 1-10-9Z" />
                 <path d="m162 189 3 1m3-1 3-1m-6 5h3" />
@@ -310,7 +354,7 @@ export function CozyRoom() {
               </g>
             </svg>
           </div>
-          <button type="button" className="room-lamp-button" aria-label="Reading lamp" aria-pressed={lit} onClick={() => setLit(!lit)} title={lit ? "Turn off the lamp" : "Turn on the lamp"} />
+          <button type="button" className="room-lamp-button" aria-label="Reading lamp" aria-pressed={!!lit} onClick={() => setLit(!lit)} title={lit ? "Turn off the lamp" : "Turn on the lamp"} />
         </div>
         <div className="room-caption">
           {!open && <p className="room-hint" aria-hidden="true">open the window</p>}
@@ -319,13 +363,13 @@ export function CozyRoom() {
               {failed ? "the sky is hiding right now." : weather && condition ? (
                 <>
                   <span className="room-temperature">{Math.round(weather.temperature)}°</span>
-                  {` ${condition.label} and ${feel} in amsterdam`}
-                  {wind === "windy" ? ", windy too" : ""}
+                  {`, ${condition.label} and ${feel} in amsterdam right now`}
+                  {wind === "windy" ? ", and windy" : ""}
                 </>
               ) : "checking the sky…"}
             </p>
             {weather && !failed && <p className="room-weather-detail">
-              {Math.round(weather.wind)} km/h wind · <time dateTime={weather.time}>{weather.time.slice(11, 16)}</time> ·{" "}
+              {Math.round(weather.wind)} km/h wind · <time dateTime={weather.time}>{weather.time.slice(11, 16)}</time> local time ·{" "}
               <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" aria-label="Weather data from Open-Meteo">open-meteo</a>
             </p>}
             {failed && <button className="room-retry" type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>try again</button>}

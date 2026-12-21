@@ -19,7 +19,7 @@
   --room-daylight-opacity: 0.05;
   --sky-alpha: 0.62;
   --foreground: #a8a8a2;
-  --muted: #74746e;
+  --muted: #8b8b84;
   --strong: #ecebe6;
   --link-line: rgba(255, 255, 255, 0.18);
   --link-line-hover: rgba(255, 255, 255, 0.5);
@@ -35,7 +35,7 @@
   --room-daylight-opacity: 0.14;
   --sky-alpha: 0.78;
   --foreground: #5e574b;
-  --muted: #8a8172;
+  --muted: #6f6658;
   --strong: #211e19;
   --link-line: rgba(36, 32, 25, 0.2);
   --link-line-hover: rgba(36, 32, 25, 0.5);
@@ -194,7 +194,7 @@ main:focus {
 /* Home: one narrow column. A few lines of text, links, then the drawing. */
 .home-page {
   max-width: 34rem;
-  padding-block: 4.5rem 6rem;
+  padding-block: 2.75rem 5rem;
 }
 
 .intro h1, .intro p {
@@ -272,8 +272,10 @@ main:focus {
 
 .cozy-room {
   position: relative;
-  width: min(100%, 21rem);
-  margin: 4rem auto 0;
+  /* Sized so the whole room, weather line included, fits in a laptop's first screen. */
+  width: min(100%, 21rem, calc((100svh - 18.5rem) / 1.45));
+  min-width: min(100%, 15rem);
+  margin: 2.5rem auto 0;
   color: var(--room-ink);
   pointer-events: none;
 }
@@ -369,8 +371,15 @@ main:focus {
 .cozy-room[data-night="true"]:is([data-weather="rain"], [data-weather="storm"], [data-weather="fog"], [data-weather="snow"]) { --sky-top: #232a35; --sky-bottom: #444c59; --precip: #9fb2c4; }
 .cozy-room[data-night="true"][data-weather="snow"] { --precip: #e8eef3; }
 
-.room-sky-top { stop-color: var(--sky-top); }
-.room-sky-bottom { stop-color: var(--sky-bottom); }
+.room-sky-top { stop-color: var(--sky-top); transition: stop-color 1.4s ease; }
+.room-sky-bottom { stop-color: var(--sky-bottom); transition: stop-color 1.4s ease; }
+/* Weather that arrives on a refresh fades in rather than popping. */
+.room-sun, .room-clouds, .room-rain, .room-snow, .room-fog, .room-moon, .room-wind {
+  animation-name: weather-in;
+  animation-duration: 1.4s;
+  animation-timing-function: ease;
+  animation-fill-mode: backwards;
+}
 .room-sky {
   opacity: var(--sky-alpha);
   transition: opacity 400ms ease;
@@ -454,7 +463,8 @@ main:focus {
   --stone: color-mix(in oklab, #1d2230 55%, #a9a092);
   --water: color-mix(in oklab, #1d2230 65%, #46666e);
 }
-.room-house { stroke-opacity: 0.8; }
+.room-house { stroke-opacity: 0.8; transition: fill 1.4s ease; }
+.room-house-window, .room-water, .room-elm { transition: fill 1.4s ease, fill-opacity 1.4s ease; }
 .room-house-brick { fill: var(--brick); }
 .room-house-green { fill: var(--green); }
 .room-house-ochre { fill: var(--ochre); }
@@ -481,7 +491,11 @@ main:focus {
 .room-linen { fill: var(--wash-curtain); fill-opacity: 0.88; stroke-opacity: 0.55; }
 .room-linen-folds { stroke-opacity: 0.25; stroke-width: 0.9; }
 .room-tieback { stroke-opacity: 0.7; stroke-width: 1.6; }
-.room-curtain-closed, .room-curtain-open { transition: opacity 320ms ease, filter 320ms ease; }
+.room-curtain-closed, .room-curtain-open { transition: opacity 320ms ease, filter 320ms ease, transform 300ms var(--ease-out); }
+/* On hover the closed curtains part a little: the drawing says "open me". */
+@media (hover: hover) and (pointer: fine) {
+  .cozy-room[data-open="false"]:has(.room-window-button:hover) .room-curtain-closed { transform: translateX(-2.5px); }
+}
 .room-curtain-open { opacity: 0; filter: blur(1.5px); }
 .cozy-room[data-open="true"] .room-curtain-closed { opacity: 0; filter: blur(1.5px); transition-duration: 460ms; }
 .cozy-room[data-open="true"] .room-curtain-open { opacity: 1; filter: blur(0); transition-duration: 560ms; transition-delay: 80ms; }
@@ -493,8 +507,11 @@ main:focus {
 
 
 
-.room-lamplight { fill: #dcb36c; opacity: 0; transition: opacity 240ms var(--ease-out); }
-.cozy-room[data-lit="true"] .room-lamplight { opacity: 0.24; }
+.room-lamplight { fill: #dcb36c; opacity: 0; }
+/* An old bulb: it catches, dips once, then settles warm. Off is a quick fade. */
+.cozy-room[data-lit="true"] .room-lamplight { animation: lamp-on 900ms ease-out forwards; }
+.cozy-room[data-lit="false"] .room-lamplight { animation: lamp-off 220ms ease-out forwards; }
+.room-lamp-shade { transition: fill 300ms ease; }
 .cozy-room[data-lit="true"] .room-lamp-shade { fill: color-mix(in oklab, var(--background) 25%, #f0c15e); }
 .room-lamp-cord { transition: transform 160ms var(--ease-out); }
 .room-desk:has(.room-lamp-button:active:not(:focus-visible)) .room-lamp-cord { transform: translateY(2px); }
@@ -530,7 +547,11 @@ main:focus {
   padding-top: 0.875rem;
   text-align: center;
 }
-.room-hint { color: var(--muted); font-size: 0.75rem; }
+.room-hint { color: var(--muted); font-size: 0.75rem; transition: opacity 200ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .room-hint { opacity: 0; }
+  .cozy-room:has(.room-window-button:is(:hover, :focus-visible)) .room-hint { opacity: 1; }
+}
 .room-weather-caption { max-width: 17rem; margin-inline: auto; }
 .room-weather-summary { color: var(--foreground); font-size: 0.8125rem; line-height: 1.5; }
 .room-temperature { color: var(--strong); font-variant-numeric: tabular-nums; }
@@ -603,7 +624,7 @@ main:focus {
 @media (max-width: 600px) {
   .site-nav-shell { padding-top: 0.75rem; }
   .home-page { padding-block: 2.5rem 4rem; }
-  .cozy-room { width: min(100%, 19rem); margin-top: 3.25rem; }
+  .cozy-room { width: min(100%, 19rem); margin-top: 2.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -619,5 +640,48 @@ main:focus {
     transition: opacity 200ms ease !important;
   }
   .room-lamp-cord { transform: none !important; }
+  .cozy-room[data-lit="true"] .room-lamplight { opacity: 0.24; }
   .cozy-room svg * { animation: none !important; }
+}
+
+/* 7: the cat stays still, then flicks its tail now and then. */
+.room-cat-tail { transform-origin: 140px 190px; animation: tail-flick 23s var(--ease-sine) -9s infinite; }
+
+/* 5: first visit, the washes are held back while the outlines ink in. */
+:where(.cozy-room svg *) { transition-property: fill-opacity; transition-duration: 700ms; }
+.cozy-room[data-inking] svg * { fill-opacity: 0 !important; }
+
+.copy-email { position: relative; display: inline-flex; }
+.copy-email-note {
+  position: absolute;
+  top: calc(100% - 0.5rem);
+  left: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 160ms ease, transform 200ms var(--ease-out);
+  pointer-events: none;
+}
+.copy-email-note[data-show="true"] { opacity: 1; transform: none; }
+
+@keyframes lamp-on {
+  0% { opacity: 0; }
+  12% { opacity: 0.17; }
+  19% { opacity: 0.05; }
+  30% { opacity: 0.21; }
+  100% { opacity: 0.24; }
+}
+@keyframes lamp-off {
+  from { opacity: 0.24; }
+  to { opacity: 0; }
+}
+@keyframes tail-flick {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  91% { transform: rotate(-14deg); }
+  94% { transform: rotate(5deg); }
+  97% { transform: rotate(-2deg); }
+}
+@keyframes weather-in {
+  from { opacity: 0; }
 }

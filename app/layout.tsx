@@ -5,7 +5,10 @@ import { SiteNav } from './site-nav'
 const themeScript = `
   (() => {
     const now = new Date();
-    const hour = now.getHours();
+    let hour = now.getHours();
+    try {
+      hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Amsterdam" }).format(now));
+    } catch {}
     const automaticTheme = hour >= 7 && hour < 19 ? "light" : "dark";
     const overrideKey = "theme-override";
     let theme = automaticTheme;

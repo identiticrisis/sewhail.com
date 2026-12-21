@@ -12,25 +12,33 @@ function getCurrentTheme(): Theme {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
+// The window shows Amsterdam, so the page keeps Amsterdam's day and night too.
+function amsterdamMinutes(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    hour: "numeric",
+    minute: "numeric",
+    hourCycle: "h23",
+    timeZone: "Europe/Amsterdam",
+  }).formatToParts(date);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
+  return hour * 60 + minute;
+}
+
 function getAutomaticTheme(date = new Date()): Theme {
-  const hour = date.getHours();
+  const hour = Math.floor(amsterdamMinutes(date) / 60);
   return hour >= LIGHT_START_HOUR && hour < DARK_START_HOUR
     ? "light"
     : "dark";
 }
 
 function getNextThemeBoundary(date = new Date()) {
-  const boundary = new Date(date);
-
-  if (date.getHours() < LIGHT_START_HOUR) {
-    boundary.setHours(LIGHT_START_HOUR, 0, 0, 0);
-  } else if (date.getHours() < DARK_START_HOUR) {
-    boundary.setHours(DARK_START_HOUR, 0, 0, 0);
-  } else {
-    boundary.setDate(boundary.getDate() + 1);
-    boundary.setHours(LIGHT_START_HOUR, 0, 0, 0);
-  }
-
+  const minutes = amsterdamMinutes(date);
+  const light = LIGHT_START_HOUR * 60;
+  const dark = DARK_START_HOUR * 60;
+  const target = minutes < light ? light : minutes < dark ? dark : light + 24 * 60;
+  const boundary = new Date(date.getTime() + (target - minutes) * 60000);
+  boundary.setSeconds(0, 0);
   return boundary;
 }
 
