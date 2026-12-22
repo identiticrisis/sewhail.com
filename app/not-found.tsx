@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CozyRoom } from "./cozy-room";
+import { ThemeToggle } from "./theme-toggle";
 
 export default function NotFound() {
   return (
@@ -8,10 +9,13 @@ export default function NotFound() {
         <h1>nothing here.</h1>
         <p>this page doesn&apos;t exist, but the room is still here.</p>
       </header>
-      <nav className="links" aria-label="Back">
-        <Link href="/">go home</Link>
-      </nav>
       <CozyRoom />
+      <div className="skirting">
+        <nav className="links" aria-label="Back">
+          <Link href="/">go home</Link>
+        </nav>
+        <ThemeToggle />
+      </div>
     </main>
   );
 }

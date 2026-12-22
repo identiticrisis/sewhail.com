@@ -8,6 +8,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -24,6 +32,8 @@
   --link-line: rgba(255, 255, 255, 0.18);
   --link-line-hover: rgba(255, 255, 255, 0.5);
   --rule: rgba(255, 255, 255, 0.08);
+  /* The serif speaks, the sans labels. */
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-sans: "Switzer", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
 }
 
@@ -117,16 +127,9 @@ main:focus {
   transform: translateY(0);
 }
 
-.site-nav-shell, .page {
+.page {
   width: calc(100% - 3rem);
-  max-width: 34rem;
   margin-inline: auto;
-}
-
-.site-nav-shell {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 1.5rem;
 }
 
 .theme-toggle {
@@ -190,42 +193,45 @@ main:focus {
   transform: rotate(20deg);
 }
 
-/* Home: one narrow column. A few lines of text, links, then the drawing. */
+/* Home: the page is the room's wall. The words hang beside the window, one floor
+   line runs edge to edge, and everything small sits below it. */
 .home-page {
-  max-width: 34rem;
-  padding-block: 2.75rem 5rem;
-}
-
-/* Small, quiet type: 15px on phones, 14px from 640px up. Normal tracking,
-   since small text needs its letters a little apart. */
-.intro h1, .intro p, .links {
-  font-size: 0.9375rem;
+  display: grid;
+  max-width: 26rem;
+  min-height: 100svh;
+  align-content: center;
+  padding-block: 2.5rem 1.5rem;
 }
 
 .intro h1, .intro p {
-  line-height: 1.6;
-  text-wrap: pretty;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
 }
 
 .intro h1 {
   color: var(--strong);
-  font-weight: 500;
-  text-wrap: balance;
 }
 
 .intro p {
-  margin-top: 0.75rem;
+  margin-top: 0.6em;
 }
 
-@media (min-width: 640px) {
-  .intro h1, .intro p, .links { font-size: 0.875rem; }
+.skirting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -0.875rem;
+  font-size: 0.875rem;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.125rem;
-  margin-top: 0.75rem;
 }
 
 .links a {
@@ -234,11 +240,35 @@ main:focus {
   min-height: 2.75rem;
 }
 
+@media (min-width: 800px) {
+  .home-page {
+    --below-floor: 4.75rem;
+    /* Grows gently on big monitors, so the room never looks lost. */
+    max-width: clamp(56rem, 58vw, 72rem);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-content: end;
+    padding-block: 3rem clamp(1.5rem, calc(22svh - 7rem), 16rem);
+  }
+  .intro { grid-area: 1 / 1; max-width: 34rem; }
+  .intro h1, .intro p { font-size: clamp(1.625rem, 1.6vw, 1.875rem); }
+  .cozy-room { grid-area: 1 / 2 / 3 / 3; }
+  .skirting {
+    grid-area: 2 / 1;
+    align-self: end;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    height: var(--below-floor);
+    align-items: flex-start;
+  }
+  .room-caption { height: var(--below-floor); }
+}
+
 /* Entrance, once per visit: text leads, links follow, the drawing settles last. */
 @media (prefers-reduced-motion: no-preference) {
   .intro h1 { animation: rise 640ms var(--ease-out) both; }
   .intro p { animation: rise 560ms var(--ease-out) 90ms both; }
-  .links { animation: rise 520ms var(--ease-out) 150ms both; }
+  .skirting { animation: rise 520ms var(--ease-out) 150ms both; }
   .cozy-room { animation: settle 1000ms var(--ease-out) 260ms both; }
 }
 
@@ -254,8 +284,8 @@ main:focus {
 
 .cozy-room {
   position: relative;
-  /* Sized so the whole room, weather line included, fits in a laptop's first screen. */
-  width: min(100%, 21rem, calc((100svh - 18.5rem) / 1.45));
+  /* Sized so the words, the room and the row below the floor share the first screen. */
+  width: min(100%, 21rem, calc((100svh - 19rem) / 1.32));
   min-width: min(100%, 15rem);
   margin: 2.5rem auto 0;
   color: var(--room-ink);
@@ -301,6 +331,16 @@ main:focus {
   z-index: 1;
   width: 100%;
   margin-top: -2.5rem;
+}
+
+/* Wider than any page from any column; the body clips it to the screen. */
+.cozy-room .room-floor {
+  position: absolute;
+  top: 95.2%;
+  left: -100vw;
+  width: 220vw;
+  height: 4px;
+  stroke-opacity: 0.32;
 }
 
 .room-plant {
@@ -577,16 +617,15 @@ main:focus {
 .room-caption {
   position: relative;
   z-index: 2;
-  min-height: 3rem;
-  padding-top: 0.875rem;
-  text-align: center;
+  min-height: 3.75rem;
+  /* Starts where the desk does. */
+  padding: 0.75rem 0 0 4%;
 }
 .room-hint { color: var(--muted); font-size: 0.75rem; transition: opacity 200ms ease; }
 @media (hover: hover) and (pointer: fine) {
   .room-hint { opacity: 0; }
   .cozy-room:has(.room-window-button:is(:hover, :focus-visible)) .room-hint { opacity: 1; }
 }
-.room-weather-caption { max-width: 17rem; margin-inline: auto; }
 .room-weather-summary { color: var(--foreground); font-size: 0.8125rem; line-height: 1.5; text-wrap: balance; }
 .room-temperature { color: var(--strong); font-variant-numeric: tabular-nums; }
 .room-weather-detail { margin-top: 0.125rem; color: var(--muted); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
@@ -658,10 +697,8 @@ main:focus {
   to { transform: translateX(22px); opacity: 0; }
 }
 
-@media (max-width: 600px) {
-  .site-nav-shell { padding-top: 0.75rem; }
-  .home-page { padding-block: 2.5rem 4rem; }
-  .cozy-room { width: min(100%, 19rem); margin-top: 2.75rem; }
+@media (min-width: 800px) {
+  .cozy-room { width: min(clamp(23rem, 24vw, 29rem), calc((100svh - 12rem) / 1.32)); margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -316,6 +316,10 @@ export function CozyRoom() {
           </div>
         </div>
         <div className="room-desk">
+          {/* The floor the desk stands on, drawn across the whole page. */}
+          <svg className="room-floor" viewBox="0 0 400 4" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path d="M0 2.2Q34 1.5 71 2T148 1.8 214 2.3 291 1.7 352 2.2 400 1.9" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          </svg>
           <svg viewBox="75 87 175 115" fill="none" aria-hidden="true">
             <defs>
               <filter id={deskInkId} x="-3%" y="-3%" width="106%" height="106%">

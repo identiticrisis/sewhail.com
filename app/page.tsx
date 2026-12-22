@@ -1,5 +1,6 @@
 import { CopyEmail } from "./copy-email";
 import { CozyRoom } from "./cozy-room";
+import { ThemeToggle } from "./theme-toggle";
 
 export default function Page() {
   return (
@@ -12,13 +13,16 @@ export default function Page() {
         <p>i build software for a living and read when i can.</p>
       </header>
 
-      <nav className="links" aria-label="Elsewhere">
-        <a href="https://github.com/sewhail" target="_blank" rel="noreferrer">github</a>
-        <a href="https://linkedin.com/in/sewhail" target="_blank" rel="noreferrer">linkedin</a>
-        <CopyEmail />
-      </nav>
-
       <CozyRoom />
+      <div className="skirting">
+        <nav className="links" aria-label="Elsewhere">
+          <a href="https://github.com/sewhail" target="_blank" rel="noreferrer">github</a>
+          <a href="https://linkedin.com/in/sewhail" target="_blank" rel="noreferrer">linkedin</a>
+          <CopyEmail />
+        </nav>
+
+        <ThemeToggle />
+      </div>
     </main>
   );
 }
