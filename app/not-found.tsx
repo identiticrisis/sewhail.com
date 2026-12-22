@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <main id="main-content" tabIndex={-1} className="page home-page">
       <header className="intro">
-        <h1>nothing here.</h1>
+        <h1><mark>nothing</mark> here.</h1>
         <p>this page doesn&apos;t exist, but the room is still here.</p>
       </header>
       <CozyRoom />

@@ -29,7 +29,7 @@
   --foreground: #a8a8a2;
   --muted: #8b8b84;
   --strong: #ecebe6;
-  --highlight: #54401f;
+  --highlight: #6a4f22;
   --link-line: rgba(255, 255, 255, 0.18);
   --link-line-hover: rgba(255, 255, 255, 0.5);
   --rule: rgba(255, 255, 255, 0.08);
@@ -214,25 +214,38 @@ main:focus {
 }
 
 .intro h1 {
-  color: var(--strong);
+  color: var(--foreground);
 }
 
 .intro p {
   margin-top: 0.6em;
 }
 
-/* The one word that matters most: a flat highlighter, drawn across once. */
+/* The name stands out twice over, quietly: it is the only strong word in the
+   sentence, and a marker has been swiped through the foot of the letters. */
 mark {
-  padding: 0 0.14em 0.04em;
-  margin-inline: -0.06em 0.03em;
-  border-radius: 0.18em;
-  background: linear-gradient(var(--highlight), var(--highlight)) no-repeat 0 0 / 100% 100%;
-  color: inherit;
+  position: relative;
+  isolation: isolate;
+  background: none;
+  color: var(--strong);
+}
+mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0.68em;
+  right: -0.05em;
+  left: -0.12em;
+  height: 0.44em;
+  border-radius: 0.5em 0.12em 0.4em 0.16em / 0.3em 0.2em 0.35em 0.15em;
+  background: var(--highlight);
+  transform: rotate(-1.2deg) skewX(-12deg);
+  transform-origin: left;
 }
 @media (prefers-reduced-motion: no-preference) {
-  mark { animation: highlight 520ms var(--ease-out) 560ms backwards; }
+  mark::before { animation: swipe 480ms var(--ease-out) 620ms backwards; }
 }
-@keyframes highlight { from { background-size: 0% 100%; } }
+@keyframes swipe { from { transform: rotate(-1.2deg) skewX(-12deg) scaleX(0); } }
 
 .skirting {
   display: flex;
