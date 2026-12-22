@@ -207,7 +207,7 @@ main:focus {
 
 .intro h1, .intro p {
   font-family: var(--font-serif);
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   font-weight: 400;
   line-height: 1.35;
   text-wrap: balance;
@@ -252,7 +252,7 @@ mark::before {
   align-items: center;
   justify-content: space-between;
   margin-right: -0.875rem;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 .links {
@@ -271,14 +271,14 @@ mark::before {
   .home-page {
     --below-floor: 4.75rem;
     /* Grows gently on big monitors, so the room never looks lost. */
-    max-width: clamp(53rem, 56vw, 68rem);
+    max-width: clamp(46rem, 49vw, 60rem);
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: clamp(2.5rem, 5vw, 4.5rem);
     align-content: end;
-    padding-block: 3rem clamp(1.5rem, calc(22svh - 7rem), 16rem);
+    padding-block: 3rem clamp(1.5rem, calc(28svh - 7rem), 16rem);
   }
   .intro { grid-area: 1 / 1; max-width: 34rem; }
-  .intro h1, .intro p { font-size: clamp(1.25rem, 1.2vw, 1.4375rem); }
+  .intro h1, .intro p { font-size: clamp(1.125rem, 1.1vw, 1.3125rem); }
   .cozy-room { grid-area: 1 / 2 / 3 / 3; }
   .skirting {
     grid-area: 2 / 1;
@@ -312,8 +312,8 @@ mark::before {
 .cozy-room {
   position: relative;
   /* Sized so the words, the room and the row below the floor share the first screen. */
-  width: min(100%, 21rem, calc((100svh - 19rem) / 1.32));
-  min-width: min(100%, 15rem);
+  width: min(100%, 16.5rem, calc((100svh - 19rem) / 1.32));
+  min-width: min(100%, 14rem);
   margin: 2.5rem auto 0;
   color: var(--room-ink);
   pointer-events: none;
@@ -654,7 +654,7 @@ mark::before {
   .room-hint { opacity: 0; }
   .cozy-room:has(.room-window-button:is(:hover, :focus-visible)) .room-hint { opacity: 1; }
 }
-.room-weather-summary { color: var(--foreground); font-size: 0.8125rem; line-height: 1.5; text-wrap: balance; }
+.room-weather-summary { color: var(--foreground); font-size: 0.75rem; line-height: 1.5; text-wrap: balance; }
 .room-temperature { color: var(--strong); font-variant-numeric: tabular-nums; }
 .room-weather-detail { margin-top: 0.125rem; color: var(--muted); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
 .room-caption a, .room-retry { pointer-events: auto; }
@@ -879,7 +879,7 @@ mark::before {
 @keyframes cord-swing-again { 0%, 100% { transform: none; } 14% { transform: rotate(-13deg); } 34% { transform: rotate(9deg); } 54% { transform: rotate(-5deg); } 74% { transform: rotate(2.5deg); } }
 
 @media (min-width: 800px) {
-  .cozy-room { width: min(clamp(23rem, 24vw, 29rem), calc((100svh - 12rem) / 1.32)); margin: 0; }
+  .cozy-room { width: min(clamp(19.5rem, 20.5vw, 25rem), calc((100svh - 12rem) / 1.32)); margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
