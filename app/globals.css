@@ -335,7 +335,7 @@ mark::before {
   vector-effect: non-scaling-stroke;
 }
 
-.room-desk > svg, .room-plant > svg {
+.room-desk > svg {
   stroke-opacity: 0.8;
 }
 
@@ -728,13 +728,61 @@ mark::before {
 /* Life in the drawing. Slow, uneven periods; nothing asks to be looked at. */
 .room-air { position: absolute; inset: 0; stroke-opacity: 0.8; }
 
-/* The houseplant leans, more when there is a wind to feel. */
+/* The houseplant. The stem leans, and every leaf nods on its own hinge and its
+   own time, more when there is a wind to feel. Brushed or tapped, it rustles. */
+.room-plant { stroke-opacity: 0.8; }
 .room-leaves { position: absolute; inset: 0; transform-origin: 51% 66%; animation: plant-sway 7.5s var(--ease-sine) infinite; }
+.room-leaves > svg { position: absolute; inset: 0; }
+.room-leaf-layer { animation: leaf-nod 4.3s var(--ease-sine) infinite; }
+.room-leaf-layer:nth-child(3) { animation-duration: 5.7s; animation-delay: -2.1s; animation-direction: reverse; }
+.room-leaf-layer:nth-child(4) { animation-duration: 5.1s; animation-delay: -3.6s; }
 @keyframes plant-sway {
-  0%, 100% { transform: rotate(calc(var(--sway) * -1.6deg)); }
-  38% { transform: rotate(calc(var(--sway) * 1.9deg)); }
-  55% { transform: rotate(calc(var(--sway) * 0.7deg)); }
-  76% { transform: rotate(calc(var(--sway) * 1.4deg)); }
+  0%, 100% { transform: rotate(calc(var(--sway) * -2deg)); }
+  38% { transform: rotate(calc(var(--sway) * 2.4deg)); }
+  55% { transform: rotate(calc(var(--sway) * 0.9deg)); }
+  76% { transform: rotate(calc(var(--sway) * 1.8deg)); }
+}
+@keyframes leaf-nod {
+  0%, 100% { transform: rotate(calc(var(--sway) * -3.5deg)); }
+  30% { transform: rotate(calc(var(--sway) * 4.5deg)); }
+  52% { transform: rotate(calc(var(--sway) * 1deg)); }
+  74% { transform: rotate(calc(var(--sway) * 5.5deg)); }
+}
+.room-plant-button {
+  position: absolute;
+  inset: 0;
+  min-width: 44px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.room-plant-button:focus-visible { outline: 2px solid var(--room-ink); outline-offset: 2px; }
+
+/* The bookmark and the valance catch the same draught as the curtains. */
+.room-ribbon { position: absolute; inset: 0; stroke-opacity: 0.8; transform-origin: 25.7% 68.7%; animation: ribbon-sway 5.3s var(--ease-sine) -2s infinite; }
+@keyframes ribbon-sway {
+  0%, 100% { transform: rotate(calc(var(--sway) * -5deg)); }
+  35% { transform: rotate(calc(var(--sway) * 7deg)); }
+  60% { transform: rotate(calc(var(--sway) * -1deg)); }
+  80% { transform: rotate(calc(var(--sway) * 4deg)); }
+}
+.room-valance { transform-origin: 50% 12.5%; animation: valance-lift 6.1s var(--ease-sine) infinite; }
+@keyframes valance-lift {
+  0%, 100% { transform: none; }
+  28% { transform: skewX(calc(var(--sway) * 1.4deg)) scaleY(calc(1 - var(--sway) * 0.012)); }
+  57% { transform: skewX(calc(var(--sway) * -1.1deg)) scaleY(calc(1 + var(--sway) * 0.006)); }
+  81% { transform: skewX(calc(var(--sway) * 0.7deg)) scaleY(calc(1 - var(--sway) * 0.018)); }
+}
+
+.room-glints path { stroke: #fff6dc; stroke-width: 1.1; opacity: 0; animation: glint 2.6s var(--ease-sine) infinite; }
+.cozy-room[data-night="true"] .room-glints path { stroke: var(--lit); }
+@keyframes glint {
+  0%, 100% { transform: translateX(-1.5px); opacity: 0; }
+  45% { opacity: 0.85; }
+  70% { transform: translateX(1.5px); opacity: 0.2; }
 }
 
 /* The elm is redrawn a few times a second, like animation on paper. That also
@@ -848,7 +896,7 @@ mark::before {
   }
   .room-lamp-cord { transform: none !important; }
   .cozy-room[data-lit="true"] .room-lamplight { opacity: 0.24; }
-  .cozy-room svg, .cozy-room svg * { animation: none !important; }
+  .cozy-room svg, .cozy-room svg *, .room-leaves { animation: none !important; }
   .room-moth { display: none; }
 }
 
@@ -857,7 +905,7 @@ mark::before {
 .room-cat-spot { stroke-opacity: 0.8; }
 .room-cat-sleeping { transition: opacity 260ms ease, filter 260ms ease; }
 .cat-sleep-body { transform-origin: 43% 94%; animation: cat-breathe 4.6s var(--ease-sine) infinite; }
-.cat-sleep-tail { transform-origin: 37% 90%; animation: tail-flick 19s var(--ease-sine) -9s infinite; }
+.cat-sleep-tail { transform-origin: 37% 90%; animation: tail-flick 12s var(--ease-sine) -9s infinite; }
 .cat-sleep-head { transform-origin: 51% 94%; transition: translate 200ms var(--ease-out), rotate 200ms var(--ease-out); animation: cat-dream 23s var(--ease-sine) -4s infinite; }
 .cat-eyes-open { opacity: 0; }
 
@@ -894,7 +942,7 @@ mark::before {
 }
 @keyframes cat-breathe {
   0%, 100% { transform: none; }
-  42% { transform: scale(1.008, 1.05); }
+  42% { transform: scale(1.01, 1.07); }
 }
 @keyframes cat-dream {
   0%, 60%, 64.5%, 100% { transform: none; }

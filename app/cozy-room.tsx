@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { RoomCat } from "./room-cat";
+import { RoomPlant } from "./room-plant";
 import { CanalView, Curtains, WindowFrame } from "./canal-view";
 import {
   AMSTERDAM_WEATHER_URL,
@@ -185,6 +186,7 @@ export function CozyRoom() {
     smoke: frosty,
     leaves: wind !== undefined && wind !== "calm" && !snowy,
     night,
+    glints: night || sunny === true,
   };
 
   return (
@@ -369,7 +371,6 @@ export function CozyRoom() {
               <path className="room-book" d="m103 158 26-2q2 0 3 2l7 5-29 3Z" />
               <path className="room-cup" d="m105 160 5 6 28-3v4l-28 3-5-6Z" />
               <path d="m110 166 28-3m-27 5 23-2m-27-7 5 4m17-6 5 4" opacity="0.6" />
-              <path className="room-book" d="m118 166 1 5 2-1 2 1-1-6Z" />
               <path className="room-cup" d="M155 153c9-3 11 7 0 7m-13-8 1 10q5 4 11 0l2-10" />
               <ellipse className="room-cup" cx="149" cy="152" rx="7" ry="2.5" />
               <g className="room-lamplight" stroke="none" filter={`url(#${glowId})`}><path d="m175 119 21-7 22 51q-32 7-67 2Z" /><ellipse cx="183" cy="164" rx="34" ry="3" /></g>
@@ -384,6 +385,9 @@ export function CozyRoom() {
               <ellipse cx="153" cy="195" rx="31" ry="3.2" fill="currentColor" fillOpacity="0.04" strokeOpacity="0.2" />
             </g>
           </svg>
+          <svg className="room-ribbon" viewBox="75 87 175 115" fill="none" aria-hidden="true">
+            <path className="room-book" d="m118 166 1 6.5 2-1.2 2 1.2-1-7.5Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" filter={`url(#${deskInkId})`} />
+          </svg>
           {/* Everything that floats: its own layer, outside the pencil filter. */}
           <svg className="room-air" viewBox="75 87 175 115" fill="none" aria-hidden="true">
             <g className="room-steam" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
@@ -396,24 +400,7 @@ export function CozyRoom() {
               </g></g></g>
             </g>}
           </svg>
-          <div className="room-plant" aria-hidden="true">
-            <svg className="room-leaves" viewBox="10 106 45 62" fill="none">
-              <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${deskInkId})`}>
-                <path d="M33 147q2-17-2-25m3 18-9-10m9 2 8-10" />
-                <path className="room-leaf room-leaf-a" d="M31 127c-10-1-11-10-7-15 7 2 11 7 7 15Z" />
-                <path className="room-leaf room-leaf-b" d="M35 134c0-9 6-15 14-14 0 8-5 15-14 14Z" />
-                <path className="room-leaf room-leaf-c" d="M30 140c-10 1-16-5-15-12 8-2 15 3 15 12Z" />
-                <path d="m25 116 6 9m14-1-8 8m-18 0 9 6" opacity="0.45" />
-              </g>
-            </svg>
-            <svg viewBox="10 106 45 62" fill="none">
-              <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${deskInkId})`}>
-                <path className="room-pot" d="m23 147 22-1-4 17q-8 3-14 0Z" />
-                <path className="room-pot" d="m22 145 24-1v5l-24 1Z" />
-                <path d="m29 154 1 6m8-7-1 6" opacity="0.35" />
-              </g>
-            </svg>
-          </div>
+          <RoomPlant ink={deskInkId} />
           <RoomCat ink={deskInkId} />
           <button type="button" className="room-lamp-button" aria-label="Reading lamp" aria-pressed={lampOn} onClick={() => setLit(!lampOn)} title={lampOn ? "Turn off the lamp" : "Turn on the lamp"} />
         </div>

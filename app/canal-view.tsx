@@ -75,7 +75,7 @@ const HOUSES: House[] = [
 
 // `ink` is the pencil filter. It goes on the still drawing only: filtering
 // anything that moves would re-run the filter every frame.
-export type Scene = { passersby: boolean; ducks: boolean; gulls: boolean; smoke: boolean; leaves: boolean; night: boolean };
+export type Scene = { passersby: boolean; ducks: boolean; gulls: boolean; smoke: boolean; leaves: boolean; night: boolean; glints: boolean };
 
 export function CanalView({ ink, scene }: { ink: string; scene: Scene }) {
   return (
@@ -134,6 +134,14 @@ export function CanalView({ ink, scene }: { ink: string; scene: Scene }) {
       {scene.leaves && (
         <g className="room-falling-leaves">
           <path d="M176 100q2-1.6 3 .2-1.6 1.4-3-.2Z" /><path d="M188 101q2-1.6 3 .2-1.6 1.4-3-.2Z" />
+        </g>
+      )}
+      {/* Sun on the water by day, lit windows on it by night. */}
+      {scene.glints && (
+        <g className="room-glints" fill="none">
+          {["M150 125.5h5", "M158 128h7", "M153 131h4", "M161 134h6", "M155 137.5h8", "M98 126h5", "M103 130h4", "M126 128.5h5", "M121 134h6"].map((d, i) => (
+            <path key={d} d={d} style={{ animationDuration: `${2.3 + ((i * 7) % 5) * 0.55}s`, animationDelay: `${-i * 0.83}s` }} />
+          ))}
         </g>
       )}
       {scene.passersby && <Passersby />}
