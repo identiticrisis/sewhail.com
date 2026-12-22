@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { RoomCat } from "./room-cat";
-import { CanalView, CurtainRings, Curtains, SillTulip, WindowFrame } from "./canal-view";
+import { CanalView, Curtains, WindowFrame } from "./canal-view";
 import {
   AMSTERDAM_WEATHER_URL,
   parseWeather,
@@ -97,7 +97,7 @@ export function CozyRoom() {
       return;
     }
     const box = root.getBoundingClientRect();
-    const skip = ".room-weather-art, .room-curtain-open, .room-daylight, .room-lamplight, .room-steam, .room-contact-shadows, .room-frost, .room-glass-reflection, .room-cat-runner";
+    const skip = ".room-weather-art, .room-curtain-open, .room-daylight, .room-lamplight, .room-air, .room-contact-shadows, .room-frost, .room-glass-reflection, .room-cat-runner";
     const lines = [...root.querySelectorAll<SVGGeometryElement>("svg path, svg circle, svg ellipse")]
       .filter((el) => !el.closest(skip) && getComputedStyle(el).stroke !== "none");
     root.dataset.inking = "true";
@@ -175,8 +175,17 @@ export function CozyRoom() {
   const sunny = weather?.isDay && (kind === "clear" || weather.code === 2);
   const feel = weather ? temperatureFeel(weather.temperature) : undefined;
   const frosty = feel === "freezing" || feel === "cold";
-  const passersby = kind === "clear" || kind === "cloudy";
   const wind = weather ? weather.wind >= 20 ? "windy" : weather.wind >= 8 ? "breezy" : "calm" : undefined;
+  const fair = kind === "clear" || kind === "cloudy";
+  const night = weather ? !weather.isDay : false;
+  const scene = {
+    passersby: fair,
+    ducks: kind !== undefined && kind !== "storm",
+    gulls: fair && !night,
+    smoke: frosty,
+    leaves: wind !== undefined && wind !== "calm" && !snowy,
+    night,
+  };
 
   return (
     <div
@@ -257,7 +266,7 @@ export function CozyRoom() {
                         </g>
                       ))}
                     </g>}
-                    <CanalView ink={inkId} passersby={passersby} />
+                    <CanalView ink={inkId} scene={scene} />
                     {wet && <g className="room-rain">
                       {RAIN.map((p, i) => {
                         const x = 58 + p.x * 142;
@@ -303,11 +312,9 @@ export function CozyRoom() {
                 <g filter={`url(#${inkId})`}>
                   <path className="room-sill" d="m51 147 153 1 6 5q-81 2-164 0Z" />
                   <path d="m46 153 1 3q81 2 162 0l1-3" strokeOpacity="0.55" />
-                  <SillTulip />
-                  <path d="M44 18q84-3 167 0" />
-                  <circle cx="41" cy="18" r="2" fill="currentColor" stroke="none" />
-                  <circle cx="214" cy="18" r="2" fill="currentColor" stroke="none" />
-                  <CurtainRings />
+                  {/* A small painted cornice; the curtains hang inside the frame below it. */}
+                  <path className="room-sill" d="M49.5 20.5 46 14.5q81-1.6 163 0l-3.5 6Z" />
+                  <path d="M48 17.6q80-1.4 159 0" strokeOpacity="0.45" />
                 </g>
               </g>
             </svg>
@@ -376,22 +383,31 @@ export function CozyRoom() {
               <g className="room-lamp-cord"><g className="room-cord-swing"><path d="M197 120q-1 7 0 12" /><path d="M197 132q3 2 0 5-3-2 0-5Z" /></g></g>
               <ellipse cx="153" cy="195" rx="31" ry="3.2" fill="currentColor" fillOpacity="0.04" strokeOpacity="0.2" />
             </g>
-            {/* Steam moves all the time, so it stays outside the pencil filter. */}
-            <g className="room-steam" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" fill="none">
+          </svg>
+          {/* Everything that floats: its own layer, outside the pencil filter. */}
+          <svg className="room-air" viewBox="75 87 175 115" fill="none" aria-hidden="true">
+            <g className="room-steam" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
               <path className="room-steam-wisp" d="M146 147q-3-3 0-6t0-6" />
               <path className="room-steam-wisp" d="M152 147q3-3 0-6t0-6" />
             </g>
+            {evening && lampOn && <g className="room-moth" transform="translate(186 128)">
+              <g className="room-moth-x"><g className="room-moth-y"><g className="room-moth-wings">
+                <path d="M0 0Q-3.4-3.4-3.8-.4-3 1.8 0 .6ZM0 0Q3.4-3.4 3.8-.4 3 1.8 0 .6Z" />
+              </g></g></g>
+            </g>}
           </svg>
           <div className="room-plant" aria-hidden="true">
+            <svg className="room-leaves" viewBox="10 106 45 62" fill="none">
+              <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${deskInkId})`}>
+                <path d="M33 147q2-17-2-25m3 18-9-10m9 2 8-10" />
+                <path className="room-leaf room-leaf-a" d="M31 127c-10-1-11-10-7-15 7 2 11 7 7 15Z" />
+                <path className="room-leaf room-leaf-b" d="M35 134c0-9 6-15 14-14 0 8-5 15-14 14Z" />
+                <path className="room-leaf room-leaf-c" d="M30 140c-10 1-16-5-15-12 8-2 15 3 15 12Z" />
+                <path d="m25 116 6 9m14-1-8 8m-18 0 9 6" opacity="0.45" />
+              </g>
+            </svg>
             <svg viewBox="10 106 45 62" fill="none">
               <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${deskInkId})`}>
-                <g className="room-leaves"><g className="room-leaves-flutter">
-                  <path d="M33 147q2-17-2-25m3 18-9-10m9 2 8-10" />
-                  <path className="room-leaf room-leaf-a" d="M31 127c-10-1-11-10-7-15 7 2 11 7 7 15Z" />
-                  <path className="room-leaf room-leaf-b" d="M35 134c0-9 6-15 14-14 0 8-5 15-14 14Z" />
-                  <path className="room-leaf room-leaf-c" d="M30 140c-10 1-16-5-15-12 8-2 15 3 15 12Z" />
-                  <path d="m25 116 6 9m14-1-8 8m-18 0 9 6" opacity="0.45" />
-                </g></g>
                 <path className="room-pot" d="m23 147 22-1-4 17q-8 3-14 0Z" />
                 <path className="room-pot" d="m22 145 24-1v5l-24 1Z" />
                 <path d="m29 154 1 6m8-7-1 6" opacity="0.35" />

@@ -1,3 +1,4 @@
+import { BrushedName } from "./brushed-name";
 import { CopyEmail } from "./copy-email";
 import { CozyRoom } from "./cozy-room";
 import { ThemeToggle } from "./theme-toggle";
@@ -7,7 +8,7 @@ export default function Page() {
     <main id="main-content" tabIndex={-1} className="page home-page">
       <header className="intro">
         <h1>
-          hey, i&apos;m suhail, from amsterdam, the netherlands. welcome to my
+          hey, i&apos;m <BrushedName>suhail</BrushedName>, from amsterdam, the netherlands. welcome to my
           little space on the internet.
         </h1>
         <p>i build software for a living and read when i can.</p>
