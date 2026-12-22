@@ -152,35 +152,47 @@ function Passersby() {
 
 // Sheer linen. Two drawn states, drawn closed and tied back; opening dissolves
 // one drawing into the other rather than squashing a shape.
-function CurtainPanel() {
+// The rings stay on the rod, in the still part of the drawing.
+export function CurtainRings() {
+  const rings = "M52 21v-3m8 3v-3m8 3v-3m8 3v-3";
   return (
-    <>
-      <g className="room-curtain-closed">
-        <path
-          className="room-linen"
-          d="M49 21Q87 19 126 21C125 60 127 100 125 143q-5 3-10 0-6 3-12 0-6 3-12 0-6 3-12 0-6 3-12 0-8 3-16 0C51 100 48 60 49 21Z"
-        />
-        <path className="room-linen-folds" d="M60 24q2 50-1 118M72 24q-2 60 1 118M86 23q3 50 0 119M99 23q-2 55 1 119M113 23q2 50-1 119" fill="none" />
-      </g>
-      <g className="room-curtain-open">
-        <path
-          className="room-linen"
-          d="M49 21Q58 19.5 67 21C66 50 62 80 60 92 63 104 68 126 68 143q-5 3-10 0-6 3-11 0C47 120 52 104 52 92 50 80 49 50 49 21Z"
-        />
-        <path className="room-linen-folds" d="M54 23C55 55 55 80 55 92 55 105 52 125 50 143M61 23C60 55 58 80 57 92 59 106 62 125 63 143" fill="none" />
-        <path className="room-tieback" d="M50.5 90.5q5 4 11 0" fill="none" />
-      </g>
-      <path d="M52 21v-3m8 3v-3m8 3v-3m8 3v-3" fill="none" strokeOpacity="0.6" />
-    </>
+    <g strokeOpacity="0.6">
+      <path d={rings} />
+      <path d={rings} transform="matrix(-1 0 0 1 255 0)" />
+    </g>
   );
 }
 
-export function Curtains() {
+// Each curtain is its own layer over the window, so the draught moves finished
+// drawings and the pencil filter is not re-run every frame. The folds are a
+// separate layer that trails the cloth. The right side mirrors the left.
+export function Curtains({ ink }: { ink: string }) {
+  const pen = { filter: `url(#${ink})`, stroke: "currentColor", strokeWidth: 1.35, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  const view = { viewBox: "35 7 185 160", fill: "none" };
   return (
-    <g className="room-curtains">
-      <CurtainPanel />
-      <g transform="matrix(-1 0 0 1 255 0)"><CurtainPanel /></g>
-    </g>
+    <div className="room-curtains" aria-hidden="true">
+      {["left", "right"].map((side) => (
+        <div key={side} className="room-curtain-side" data-side={side}>
+          <svg className="room-curtain-closed room-curtain-cloth" {...view}><g {...pen}>
+            <path
+              className="room-linen"
+              d="M49 21Q87 19 126 21C125 60 127 100 125 143q-5 3-10 0-6 3-12 0-6 3-12 0-6 3-12 0-6 3-12 0-8 3-16 0C51 100 48 60 49 21Z"
+            />
+          </g></svg>
+          <svg className="room-curtain-closed room-curtain-folds" {...view}><g {...pen}>
+            <path className="room-linen-folds" d="M60 24q2 50-1 118M72 24q-2 60 1 118M86 23q3 50 0 119M99 23q-2 55 1 119M113 23q2 50-1 119" />
+          </g></svg>
+          <svg className="room-curtain-open" {...view}><g {...pen}>
+            <path
+              className="room-linen"
+              d="M49 21Q58 19.5 67 21C66 50 62 80 60 92 63 104 68 126 68 143q-5 3-10 0-6 3-11 0C47 120 52 104 52 92 50 80 49 50 49 21Z"
+            />
+            <path className="room-linen-folds" d="M54 23C55 55 55 80 55 92 55 105 52 125 50 143M61 23C60 55 58 80 57 92 59 106 62 125 63 143" />
+            <path className="room-tieback" d="M50.5 90.5q5 4 11 0" />
+          </g></svg>
+        </div>
+      ))}
+    </div>
   );
 }
 

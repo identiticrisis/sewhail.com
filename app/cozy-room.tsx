@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { CanalView, Curtains, SillTulip, WindowFrame } from "./canal-view";
+import { RoomCat } from "./room-cat";
+import { CanalView, CurtainRings, Curtains, SillTulip, WindowFrame } from "./canal-view";
 import {
   AMSTERDAM_WEATHER_URL,
   parseWeather,
@@ -96,7 +97,7 @@ export function CozyRoom() {
       return;
     }
     const box = root.getBoundingClientRect();
-    const skip = ".room-weather-art, .room-curtain-open, .room-daylight, .room-lamplight, .room-steam, .room-contact-shadows, .room-frost, .room-glass-reflection";
+    const skip = ".room-weather-art, .room-curtain-open, .room-daylight, .room-lamplight, .room-steam, .room-contact-shadows, .room-frost, .room-glass-reflection, .room-cat-runner";
     const lines = [...root.querySelectorAll<SVGGeometryElement>("svg path, svg circle, svg ellipse")]
       .filter((el) => !el.closest(skip) && getComputedStyle(el).stroke !== "none");
     root.dataset.inking = "true";
@@ -306,10 +307,11 @@ export function CozyRoom() {
                   <path d="M44 18q84-3 167 0" />
                   <circle cx="41" cy="18" r="2" fill="currentColor" stroke="none" />
                   <circle cx="214" cy="18" r="2" fill="currentColor" stroke="none" />
-                  <Curtains />
+                  <CurtainRings />
                 </g>
               </g>
             </svg>
+            <Curtains ink={inkId} />
             <button type="button" className="room-window-button" aria-label={open ? "Close the window" : "Open the window to see the weather in Amsterdam"} aria-expanded={open} aria-controls={captionId} onClick={() => setOpen(!open)} />
           </div>
         </div>
@@ -369,11 +371,6 @@ export function CozyRoom() {
               <path d="M173 121q14-2 27-8m-14-13-5 13" opacity="0.65" />
               <g className="room-lamp-cord"><g className="room-cord-swing"><path d="M197 120q-1 7 0 12" /><path d="M197 132q3 2 0 5-3-2 0-5Z" /></g></g>
               <ellipse cx="153" cy="195" rx="31" ry="3.2" fill="currentColor" fillOpacity="0.04" strokeOpacity="0.2" />
-              <g className="room-cat-body"><path className="room-cat" d="M133 193c-2-8 8-13 19-10 9 1 17 6 14 11-9 4-26 4-33-1Z" /><path className="room-cat-tail" d="M136 187c-8 5-4 10 5 9 7 0 9-5 4-6-4-2-6 1-4 3" /><path d="M150 185l2 2m-7-3 2 2" /></g>
-              <g className="room-cat-head">
-                <path className="room-cat" d="m159 187 1-6 5 4 6-3 1 6q5 7-3 8-11 1-10-9Z" />
-                <path d="m162 189 3 1m3-1 3-1m-6 5h3" />
-              </g>
             </g>
             {/* Steam moves all the time, so it stays outside the pencil filter. */}
             <g className="room-steam" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" fill="none">
@@ -397,6 +394,7 @@ export function CozyRoom() {
               </g>
             </svg>
           </div>
+          <RoomCat ink={deskInkId} />
           <button type="button" className="room-lamp-button" aria-label="Reading lamp" aria-pressed={lampOn} onClick={() => setLit(!lampOn)} title={lampOn ? "Turn off the lamp" : "Turn on the lamp"} />
         </div>
         <div className="room-caption">

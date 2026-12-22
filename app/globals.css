@@ -226,7 +226,6 @@ main:focus {
   flex-wrap: wrap;
   gap: 0 1.125rem;
   margin-top: 0.75rem;
-  margin-left: -0.125rem;
 }
 
 .links a {
@@ -368,15 +367,13 @@ main:focus {
   transition: opacity 400ms ease;
 }
 
-/* The scene behind the glass is quiet while the curtains are drawn. */
+/* Dimmed behind the curtains, but still moving: it shows through the cloth and in gusts. */
 .room-weather-art {
   stroke-opacity: 0.85;
-  opacity: 0.35;
+  opacity: 0.6;
   transition: opacity 500ms ease 80ms;
 }
 .cozy-room[data-open="true"] .room-weather-art { opacity: 1; }
-.cozy-room[data-open="false"] .room-weather-art,
-.cozy-room[data-open="false"] .room-weather-art * { animation-play-state: paused; }
 
 
 .room-sun-glow-core { stop-color: #f6d27a; stop-opacity: 0.55; }
@@ -474,16 +471,48 @@ main:focus {
 .room-linen { fill: var(--wash-curtain); fill-opacity: 0.88; stroke-opacity: 0.55; }
 .room-linen-folds { stroke-opacity: 0.25; stroke-width: 0.9; }
 .room-tieback { stroke-opacity: 0.7; stroke-width: 1.6; }
-.room-curtain-closed, .room-curtain-open { transition: opacity 320ms ease, filter 320ms ease, transform 300ms var(--ease-out); }
+.room-curtains, .room-curtain-side { position: absolute; inset: 0; }
+.room-curtains { stroke-opacity: 0.72; opacity: 0.92; }
+.room-curtain-side[data-side="right"] { transform: scaleX(-1); }
+.room-curtain-side > svg {
+  position: absolute;
+  inset: 0;
+  transform-origin: 7.6% 7%;
+  transition: opacity 320ms ease, filter 320ms ease, translate 300ms var(--ease-out);
+}
+/* The draught. Each curtain keeps its own time and the folds trail the cloth,
+   so the pair never moves as one board. How far it swings follows the real wind. */
+.cozy-room { --sway: 0.8; }
+.cozy-room[data-wind="breezy"] { --sway: 1.15; }
+.cozy-room[data-wind="windy"] { --sway: 1.7; }
+.room-curtain-closed { animation: draught 13s var(--ease-sine) -3s infinite; }
+.room-curtain-folds { animation-delay: -2.75s; }
+[data-side="right"] .room-curtain-closed { animation-duration: 17s; animation-delay: -7s; }
+[data-side="right"] .room-curtain-folds { animation-delay: -6.7s; }
+.cozy-room[data-open="true"] .room-curtain-closed { animation-play-state: paused; }
+
+/* The top stays on the rod and the hem does the moving, like hung cloth. */
+@keyframes draught {
+  0%, 100% { transform: perspective(200px) rotateX(calc(var(--sway) * 0deg)) skewX(calc(var(--sway) * 0deg)) scaleY(1); }
+  14% { transform: perspective(200px) rotateX(calc(var(--sway) * -2.6deg)) skewX(calc(var(--sway) * 0.3deg)) scaleY(calc(1 + var(--sway) * 0.0451)); }
+  27% { transform: perspective(200px) rotateX(calc(var(--sway) * 0.8deg)) skewX(calc(var(--sway) * -0.2deg)) scaleY(calc(1 + var(--sway) * -0.0139)); }
+  40% { transform: perspective(200px) rotateX(calc(var(--sway) * -1.8deg)) skewX(calc(var(--sway) * 0.4deg)) scaleY(calc(1 + var(--sway) * 0.0312)); }
+  52% { transform: perspective(200px) rotateX(calc(var(--sway) * 0.4deg)) skewX(calc(var(--sway) * 0deg)) scaleY(calc(1 + var(--sway) * -0.0069)); }
+  /* One proper gust: the hems lift apart and the canal shows for a moment. */
+  66% { transform: perspective(200px) rotateX(calc(var(--sway) * -8.5deg)) skewX(calc(var(--sway) * -0.5deg)) scaleY(calc(1 + var(--sway) * 0.1476)); }
+  79% { transform: perspective(200px) rotateX(calc(var(--sway) * 1.2deg)) skewX(calc(var(--sway) * 0.3deg)) scaleY(calc(1 + var(--sway) * -0.0208)); }
+  90% { transform: perspective(200px) rotateX(calc(var(--sway) * -1deg)) skewX(calc(var(--sway) * -0.1deg)) scaleY(calc(1 + var(--sway) * 0.0174)); }
+}
+
 /* On hover the closed curtains part a little: the drawing says "open me". */
 @media (hover: hover) and (pointer: fine) {
-  .cozy-room[data-open="false"]:has(.room-window-button:hover) .room-curtain-closed { transform: translateX(-2.5px); }
+  .cozy-room[data-open="false"]:has(.room-window-button:hover) .room-curtain-closed { translate: -4px; }
 }
 /* Opening carries the hover peek on: the closed drawing keeps drifting outward as
    it fades, and the tied-back one settles in from just inside its final place. */
-.room-curtain-open { opacity: 0; filter: blur(1.5px); transform: translateX(3px); }
-.cozy-room[data-open="true"] .room-curtain-closed { opacity: 0; filter: blur(1.5px); transform: translateX(-6px); transition-duration: 460ms; }
-.cozy-room[data-open="true"] .room-curtain-open { opacity: 1; filter: blur(0); transform: none; transition-duration: 560ms; transition-delay: 80ms; }
+.room-curtain-open { opacity: 0; filter: blur(2px); translate: 5px; }
+.cozy-room[data-open="true"] .room-curtain-closed { opacity: 0; filter: blur(2px); translate: -10px; transition-duration: 460ms; }
+.cozy-room[data-open="true"] .room-curtain-open { opacity: 1; filter: blur(0); translate: 0px; transition-duration: 560ms; transition-delay: 80ms; }
 
 @keyframes ripple-drift {
   from { transform: translateX(-1.5px); }
@@ -558,7 +587,7 @@ main:focus {
   .cozy-room:has(.room-window-button:is(:hover, :focus-visible)) .room-hint { opacity: 1; }
 }
 .room-weather-caption { max-width: 17rem; margin-inline: auto; }
-.room-weather-summary { color: var(--foreground); font-size: 0.8125rem; line-height: 1.5; }
+.room-weather-summary { color: var(--foreground); font-size: 0.8125rem; line-height: 1.5; text-wrap: balance; }
 .room-temperature { color: var(--strong); font-variant-numeric: tabular-nums; }
 .room-weather-detail { margin-top: 0.125rem; color: var(--muted); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
 .room-caption a, .room-retry { pointer-events: auto; }
@@ -649,11 +678,78 @@ main:focus {
   }
   .room-lamp-cord { transform: none !important; }
   .cozy-room[data-lit="true"] .room-lamplight { opacity: 0.24; }
-  .cozy-room svg * { animation: none !important; }
+  .cozy-room svg, .cozy-room svg * { animation: none !important; }
 }
 
-/* 7: the cat stays still, then flicks its tail now and then. */
-.room-cat-tail { transform-origin: 140px 190px; animation: tail-flick 23s var(--ease-sine) -9s infinite; }
+/* The cat. Asleep it breathes, flicks its tail and twitches; clicked, it bolts. */
+.room-cat-spot, .room-cat-sleeping, .room-cat-spot svg { position: absolute; inset: 0; }
+.room-cat-spot { stroke-opacity: 0.8; }
+.room-cat-sleeping { transition: opacity 260ms ease, filter 260ms ease; }
+.cat-sleep-body { transform-origin: 43% 94%; animation: cat-breathe 4.6s var(--ease-sine) infinite; }
+.cat-sleep-tail { transform-origin: 37% 90%; animation: tail-flick 19s var(--ease-sine) -9s infinite; }
+.cat-sleep-head { transform-origin: 51% 94%; transition: translate 200ms var(--ease-out), rotate 200ms var(--ease-out); animation: cat-dream 23s var(--ease-sine) -4s infinite; }
+.cat-eyes-open { opacity: 0; }
+
+/* Pointed at, it opens its eyes. Startled, the head comes up. */
+@media (hover: hover) and (pointer: fine) {
+  .room-cat-spot:has(.room-cat-button:hover) .cat-eyes-open { opacity: 1; }
+  .room-cat-spot:has(.room-cat-button:hover) .cat-eyes-closed { opacity: 0; }
+  .room-cat-spot:has(.room-cat-button:hover) .cat-sleep-head { translate: 0 -1.5px; }
+}
+[data-pose="alert"] .cat-eyes-open { opacity: 1; }
+[data-pose="alert"] .cat-eyes-closed { opacity: 0; }
+.room-cat-spot[data-pose="alert"] .cat-sleep-head { translate: 1px -6px; rotate: -5deg; }
+.room-cat-spot:is([data-pose="run"], [data-pose="sit"]) .room-cat-sleeping { opacity: 0; filter: blur(1.5px); transition-duration: 0ms; }
+
+.cozy-room .room-cat-runner path { vector-effect: none; }
+.room-cat-runner { --cat-ink: color-mix(in oklab, var(--background) 20%, var(--room-ink)); stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 1; }
+.cat-limb-ink { stroke: var(--cat-ink); }
+.cat-shape-ink { stroke: var(--cat-ink); fill: var(--cat-ink); }
+.cat-limb { stroke: var(--wash-cat); }
+.cat-shape { fill: var(--wash-cat); }
+.cat-marks { stroke: var(--cat-ink); stroke-width: 1.1; }
+.cat-face { fill: var(--cat-ink); }
+
+/* The gallop is flipped through like drawings in the corner of a notebook. */
+.cat-frame { visibility: hidden; }
+[data-pose="run"] .cat-frame { animation: cat-frame 340ms step-end infinite; }
+.cat-sitting { opacity: 0; transition: opacity 260ms ease; }
+[data-pose="sit"] .cat-sitting { opacity: 1; transition-duration: 60ms; }
+.room-cat-spot[data-pose="run"] .cat-sitting { transition-duration: 0ms; }
+
+@keyframes cat-frame {
+  0% { visibility: visible; }
+  25%, 100% { visibility: hidden; }
+}
+@keyframes cat-breathe {
+  0%, 100% { transform: none; }
+  42% { transform: scale(1.008, 1.05); }
+}
+@keyframes cat-dream {
+  0%, 60%, 64.5%, 100% { transform: none; }
+  61% { transform: rotate(-2.5deg); }
+  62% { transform: rotate(1deg); }
+  63.2% { transform: rotate(-1.5deg); }
+}
+
+.room-cat-button {
+  position: absolute;
+  left: 31%;
+  top: 77%;
+  width: 30%;
+  height: 21%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.room-cat-button:focus-visible { outline: 2px solid var(--room-ink); outline-offset: 2px; }
+
+/* The cat runs clean off the page without making it scroll sideways. */
+html, body { overflow-x: clip; }
 
 /* 5: first visit, the washes are held back while the outlines ink in. */
 :where(.cozy-room svg *) { transition-property: fill-opacity; transition-duration: 700ms; }
